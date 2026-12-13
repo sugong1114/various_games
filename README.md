@@ -1,38 +1,32 @@
 # Various Games
 
-A browser-based 3D multiplayer game hub built for GitHub Pages.
+A 2D browser-based multiplayer game hub for GitHub Pages.
 
-## Current 3D structure
-- Character setup: nickname, hair color, and skin color (saved in the browser).
-- Shared 3D lobby: players can walk around and see other connected players.
-- Three physical game stations in the lobby. Walk close to one and press **E** to open its game/room menu.
-- Room creation and joining by six-character code, with a 2–6 player waiting room (FAKE OUT remains 2–4; SECRET ORDER requires 3–6).
-- Camera: first-person view. W moves forward relative to the camera, S backward, A/D strafe; drag the mouse to look around.
-- Desktop controls: WASD / arrow keys to move, E to enter a nearby game station. The station opens as a separate enclosed square room; use the right-side **나가기** button to return to the lobby.
-- Mobile controls: on-screen movement joystick; drag the scene to look around.
-- Solo map tour: choose a game in a station and press **혼자 맵 구경** to explore its map without creating a room.
-- Three.js renders the low-poly 3D environments. Supabase Realtime Presence tracks who is in the lobby; Broadcast synchronizes player movement and room/game events.
+## Current version
 
-## Game spaces
-- **FAKE OUT**: enters a 3D table scene with player seats and cards. The existing 2–4 player turn-based bluff/prediction loop is represented in the game panel.
-- **SECRET ORDER**: enters a three-storey family house with furnished rooms, a visible roof, windows, a central dining table, and stair access. Supports 3–6 players. Citizens repeatedly complete helpful chores; one hidden saboteur completes 11 harmful missions to win and also receives good side missions. Every player gets two emergency meetings; each meeting gives up to two minutes for discussion and a vote, with a skip option.
+- Flat 2D interface. The previous Three.js world, first-person movement, mobile joystick, and 3D game stations have been removed.
+- Character setup stores the player's nickname, hair color, and skin color in the browser.
+- A simple online lobby shows connected players through Supabase Realtime Presence.
+- Create or join a room with a six-character code.
+- Rooms support 2–4 players. The host starts the game once at least two players have joined.
+- The only available game is **FAKE OUT**. The previous second game, SECRET ORDER, has been removed from the interface and game flow.
 
-## FAKE OUT rules
-- Turn order follows room join order.
-- The active turn player chooses ATTACK!! or PROTECT!!; the other players secretly choose ATTACK!!, PROTECT!!, or FAKE!! and send a separate ATTACK/PROTECT claim.
-- The active player chooses after seeing claims. Other players predict the active player's choice.
-- Correct prediction: +1 point.
-- Matchup scoring: active ATTACK vs opponent PROTECT gives active -1; active ATTACK vs opponent FAKE gives active +2; active PROTECT vs opponent ATTACK gives active +1; active PROTECT vs opponent FAKE gives opponent +1; same action is 0.
-- If the active player follows a false claim, the active player loses 3 and the FAKE deceiver gains 2, or the active player loses 1 and a non-FAKE deceiver gains 1.
-- If every opponent chooses FAKE!!, the active player gets an additional +3.
-- Scores are calculated separately against each opponent.
+## FAKE OUT
 
-## Prototype limitations
-- This is an early playable prototype. Test the site with multiple browser sessions before relying on online play.
-- Movement is broadcast at a limited update rate; it is intended for a small casual lobby, not a large MMO.
-- The browser client currently coordinates game state. Broadcast payloads are not tamper-proof, so hidden picks and scores are not secure against someone inspecting or modifying browser traffic.
-- SECRET ORDER is an early gameplay prototype. Missions are completed by interacting with glowing markers; role/game state is currently sent through client-side Realtime Broadcast and is not secure from browser inspection. Meeting voting and mission completion need multi-browser testing.
-- The app uses the Supabase project's public publishable key in frontend code. No service-role/secret key is included.
+FAKE OUT is a turn-based bluffing and prediction game.
 
-## Deploy
-Enable GitHub Pages for the `main` branch, root folder.
+1. Players take turns as the active player. Turn order follows the room join order.
+2. The active player cannot choose FAKE!!; they choose ATTACK!! or PROTECT!! after receiving the other players' public claims.
+3. Every other player secretly chooses ATTACK!!, PROTECT!!, or FAKE!! and separately claims either ATTACK!! or PROTECT!!.
+4. The active player sees the claims and chooses ATTACK!! or PROTECT!!.
+5. Other players predict which action the active player chose.
+6. The round result is shown and points are added to the score table.
+7. The active player chooses the next turn or ends the match. There is no fixed round limit.
+
+The game uses Supabase Realtime Broadcast and Presence to synchronize the room, player list, actions, predictions, and round results. The current implementation is a browser-side prototype; it does not use a server-authoritative game engine.
+
+## Setup
+
+The page loads Supabase JS from jsDelivr and uses the project's public publishable key in the browser. Keep service-role keys out of frontend code.
+
+Publish the repository with GitHub Pages and open the site in a modern browser. Players need a connection to the same Supabase project to see the online lobby and join rooms.
