@@ -139,6 +139,7 @@ function renderGame(){
  $('predictionWait').textContent=meTurn?'예측 제출을 기다립니다.':('예측 완료: '+predicted+'/'+others.length);
  $('submitActionBtn').disabled=meTurn||!myAction||!myClaim||!!gameState.submissions[player.id]||gameState.phase!=='actions';
  $('submitPredictionBtn').disabled=meTurn||!myPrediction||!!gameState.predictions[player.id]||gameState.phase!=='predictions';
+ renderGameButtons();
  $('turnChoices').innerHTML='';
  if(meTurn&&gameState.phase==='turn_action'){['ATTACK!!','PROTECT!!'].forEach(v=>{const b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>chooseTurnAction(v);$('turnChoices').append(b);});}
  $('receivedMessages').innerHTML='';
@@ -148,11 +149,12 @@ function renderGame(){
  if(gameState.phase==='finished')renderFinalResults();
  $('nextTurnBtn').disabled=!meTurn;$('endGameBtn').disabled=!meTurn;$('leaveGameBtn').disabled=false;
 }
-function selectChoice(container,value,setter,selected){$(container).innerHTML='';const labels={'ATTACK!!':'공격 카드','PROTECT!!':'방어 카드','FAKE!!':'속임수 카드'};Object.keys(labels).filter(v=>!(container==='actionChoices'&&isTurnPlayer())).forEach(v=>{const b=document.createElement('button');b.className='choice'+(selected===v?' selected':'');b.innerHTML=v+'<small>'+labels[v]+'</small>';b.onclick=()=>{setter(v);selectChoice(container,value,setter,v);renderGameButtons();};$(container).append(b);});}
+function selectChoice(container,value,setter,selected){$(container).innerHTML='';const labels={'ATTACK!!':'공격 카드','PROTECT!!':'방어 카드','FAKE!!':'속임수 카드'};Object.keys(labels).filter(v=>!(container==='actionChoices'&&isTurnPlayer())&&!(container==='messageChoices'&&v==='FAKE!!')).forEach(v=>{const b=document.createElement('button');b.className='choice'+(selected===v?' selected':'');b.innerHTML=v+'<small>'+labels[v]+'</small>';b.onclick=()=>{setter(v);selectChoice(container,value,setter,v);renderGameButtons();};$(container).append(b);});}
 function renderGameButtons(){
  selectChoice('actionChoices',myAction,v=>myAction=v,myAction);
  selectChoice('messageChoices',myClaim,v=>myClaim=v,myClaim);
  selectChoice('predictionChoices',myPrediction,v=>myPrediction=v,myPrediction);
+ if(gameState){$('submitActionBtn').disabled=isTurnPlayer()||!myAction||!myClaim||!!gameState.submissions[player.id]||gameState.phase!=='actions';$('submitPredictionBtn').disabled=isTurnPlayer()||!myPrediction||!!gameState.predictions[player.id]||gameState.phase!=='predictions';}
 }
 function renderResults(){
  const root=$('resultDetails');root.innerHTML='';(gameState.results||[]).forEach(r=>{const el=document.createElement('div');el.className='result-row';const cls=r.delta>0?'positive':r.delta<0?'negative':'neutral';el.innerHTML='<span></span><b class="'+cls+'"></b>';el.querySelector('span').innerHTML='<strong></strong><small></small>';el.querySelector('span strong').textContent=r.name;el.querySelector('span small').textContent=r.detail;el.querySelector('b').textContent=(r.delta>0?'+':'')+r.delta+'점';root.append(el);});}
@@ -214,7 +216,7 @@ async function connectRoom(code,gameId,create=false){
  ch.on('broadcast',{event:'room_state'},({payload})=>{if(payload?.room?.code===code){room=payload.room;roomState=payload;isHost=room.hostId===player.id;players=payload.players||players;$('roomGameLabel').textContent=gameById(room.gameId).name+' · 최대 4명';$('roomGameInfo').innerHTML='<strong>'+gameById(room.gameId).name+'</strong><br>'+gameById(room.gameId).desc;drawPlayers();}});
  ch.on('broadcast',{event:'request_state'},async()=>{if(isHost){await publishRoom();if(gameState)await broadcastGameState();}});
  ch.on('broadcast',{event:'start_game'},({payload})=>{if(payload?.by===room?.hostId&&payload.state){gameState=payload.state;myAction=null;myClaim=null;myPrediction=null;renderGame();}});
- ch.on('broadcast',{event:'fo_game_state'},({payload})=>{if(payload?.players?.some(p=>p.id===player.id)){gameState=payload;myAction=null;myClaim=null;myPrediction=null;renderGame();}});
+ ch.on('broadcast',{event:'fo_game_state'},({payload})=>{if(payload?.players?.some(p=>p.id===player.id)){const old=gameState;gameState=payload;if(!old||old.turnIndex!==payload.turnIndex){myAction=null;myClaim=null;myPrediction=null;}else if(payload.phase==='actions'&&old.phase!=='actions'){myAction=null;myClaim=null;myPrediction=null;}else if(payload.phase==='predictions'&&old.phase!=='predictions'){myPrediction=null;}renderGame();}});
  ch.on('broadcast',{event:'fo_action_submit'},({payload})=>{if(isTurnPlayer())applyActionSubmit(payload);});
  ch.on('broadcast',{event:'fo_prediction_submit'},({payload})=>{if(isTurnPlayer())applyPrediction(payload);});
  ch.subscribe(async status=>{if(status!=='SUBSCRIBED'){if(status==='CHANNEL_ERROR')toast('온라인 연결에 실패했어요.');return;}
