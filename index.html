@@ -122,7 +122,7 @@ async function enterRoom(code,create){
  ch.on('presence',{event:'sync'},()=>{roomPlayers=sortPresence().slice(0,4);if(room)drawRoom();if(isHost)sendRoomState();});
  ch.on('broadcast',{event:'room_state'},({payload})=>{if(payload?.code!==code)return;room={code,gameId:'fake_out',hostId:payload.hostId};isHost=room.hostId===player.id;roomPlayers=(payload.players||[]).slice(0,4);drawRoom();});
  ch.on('broadcast',{event:'room_request'},()=>{if(isHost)sendRoomState();});
- ch.on('broadcast',{event:'room_closed'},()=>{toast('방장이 방을 종료했습니다.');cleanupRoom(false);});
+ ch.on('broadcast',{event:'room_closed'},()=>{toast('방장이 방을 종료했습니다.');cleanupRoom(true);});
  ch.on('broadcast',{event:'game_start'},({payload})=>{gameState=payload;roundPrivateActions={};showPage('gamePage');renderFakeOut();});
  ch.on('broadcast',{event:'fo_state'},({payload})=>{const old=gameState;gameState=payload;if(!old||old.turnIndex!==payload.turnIndex||old.turnNumber!==payload.turnNumber)roundPrivateActions={};renderFakeOut();});
  ch.on('broadcast',{event:'fo_action'},({payload})=>{if(isTurn()&&gameState?.phase==='actions')acceptAction(payload);});
