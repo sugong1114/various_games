@@ -1,220 +1,256 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#18253a"><title>VARIOUS GAMES · 3D WORLD</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#111a2b">
+<title>VARIOUS GAMES</title>
 <style>
-:root{color-scheme:dark;--ink:#f6f7ff;--muted:#aab6cc;--panel:#182337;--line:#40516d;--purple:#8b7cff;--mint:#63e0c5}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#91c9d6;color:var(--ink);font-family:Inter,system-ui,sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}button,input{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
-#hud{position:fixed;inset:0;pointer-events:none}.topbar{position:absolute;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.self-name{position:absolute;top:58px;left:50%;transform:translateX(-50%);padding:6px 13px;border:1px solid #ffffff35;border-radius:999px;background:#17243cbb;color:#fff;font-size:12px;font-weight:850;letter-spacing:.02em;backdrop-filter:blur(8px);text-shadow:0 1px 4px #0008;white-space:nowrap}.brand{font-weight:1000;letter-spacing:.12em;text-shadow:0 2px 8px #21334b66}.brand span{color:#ffe27a}.status,.hint{background:#17243cdd;border:1px solid #ffffff24;border-radius:14px;padding:9px 13px;font-size:12px;backdrop-filter:blur(8px)}.status{color:var(--mint)}.hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
-#profile,#interact,#roomPanel,#gamePanel,#helpPanel{position:fixed;z-index:5;pointer-events:auto;background:linear-gradient(155deg,#1d2b43f5,#111b2df5);border:1px solid #ffffff30;border-radius:22px;box-shadow:0 18px 60px #101c3080;backdrop-filter:blur(14px);padding:22px}
-#profile{width:min(430px,calc(100% - 28px));left:50%;top:50%;transform:translate(-50%,-50%)}h1{font-size:26px;margin:0 0 7px}h2{font-size:18px;margin:0 0 6px}.sub{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 18px}.field{width:100%;border:1px solid var(--line);background:#0d1728;color:white;border-radius:12px;padding:12px 13px;outline:none}.field:focus{border-color:var(--purple)}.row{display:flex;gap:9px;margin-top:12px}.row>*{flex:1;min-width:0}.btn{border-radius:12px;padding:12px 15px;background:var(--purple);color:white;font-weight:850}.btn.alt{background:#2a3b56;border:1px solid #ffffff1c}.btn:disabled{opacity:.45;cursor:not-allowed}.label{display:block;color:#c9d2e4;font-size:12px;margin:14px 0 7px}.swatches{display:flex;gap:9px;flex-wrap:wrap}.swatch{width:31px;height:31px;border-radius:50%;border:3px solid #ffffff30;box-shadow:0 2px 5px #0005}.swatch.active{outline:2px solid white;outline-offset:2px}
-#interact{right:16px;top:50%;left:auto;transform:translateY(-50%);width:min(360px,calc(100% - 32px));max-height:calc(100% - 100px);overflow:auto}#roomPanel{right:16px;top:76px;width:min(340px,calc(100% - 32px));max-height:calc(100% - 100px);overflow:auto}#gamePanel{right:16px;top:76px;width:min(370px,calc(100% - 32px));max-height:calc(100% - 100px);overflow:auto}#helpPanel{left:16px;bottom:66px;width:min(270px,calc(100% - 32px));font-size:12px;color:var(--muted);line-height:1.7}
-.choice{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);background:#24334c;border-radius:13px;margin:9px 0;cursor:pointer}.choice.selected{border-color:#a79dff;background:#37345d}.choice b{display:block}.choice small{color:var(--muted)}.swatches button{padding:0}.code{font-size:28px;letter-spacing:.2em;font-weight:1000;color:#c9c2ff;margin:12px 0}.playerlist{display:grid;gap:7px;margin:12px 0}.playerline{background:#0e192a;padding:10px;border-radius:11px;font-size:13px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}.card{min-height:90px;background:linear-gradient(145deg,#f8f3e7,#d7dff0);color:#18243a;border-radius:12px;padding:10px 5px;font-weight:950;border:3px solid transparent}.card.selected{border-color:#ffcf55;transform:translateY(-3px)}.card small{display:block;font-size:10px;font-weight:600;margin-top:5px}.scoreline{display:flex;justify-content:space-between;padding:7px 9px;background:#0d1829;border-radius:9px;margin:5px 0;font-size:12px}
-#mobilePad{position:fixed;left:16px;bottom:24px;width:112px;height:112px;border-radius:50%;background:#14243b66;border:1px solid #ffffff55;display:none;pointer-events:auto;touch-action:none}#stick{position:absolute;width:44px;height:44px;border-radius:50%;background:#d9e4ffbb;left:33px;top:33px;box-shadow:0 3px 10px #0004}
-@media(max-width:700px){#mobilePad{display:block}.topbar{left:10px;right:10px;top:9px}.brand{font-size:12px}.status{font-size:10px;padding:7px 9px}#roomPanel,#gamePanel{top:auto;bottom:12px;right:10px;width:min(300px,calc(100% - 140px));max-height:48vh;padding:14px}#helpPanel{display:none!important}.hint{bottom:145px;font-size:11px}#profile,#interact{padding:18px}.cards .card{min-height:72px;font-size:12px}}
+:root{color-scheme:dark;--bg:#0d1422;--panel:#18243a;--panel2:#202f49;--line:#344763;--ink:#f5f7ff;--muted:#aab8ce;--accent:#8a80ff;--mint:#63ddc1;--gold:#f1c96f;--red:#ef818e}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b2b47 0,#101a2b 50%,#0b1220 100%);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Noto Sans KR",sans-serif;padding:22px}button,input{font:inherit}button{cursor:pointer}.app{max-width:1080px;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}.brand{font-size:20px;font-weight:1000;letter-spacing:.12em}.brand span{color:var(--mint)}.connection{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:7px 11px;border-radius:99px}.page{display:none}.page.active{display:block}.panel{background:linear-gradient(145deg,#1a2740,#151f33);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 55px #0003}.profileWrap{max-width:520px;margin:6vh auto}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--mint);font-weight:900}.title{font-size:clamp(26px,4vw,38px);font-weight:1000;letter-spacing:-.04em;margin:8px 0}.sub{color:var(--muted);line-height:1.6;font-size:13px}.fieldLabel{display:block;font-size:12px;color:var(--muted);font-weight:800;margin:16px 0 7px}.field{width:100%;border:1px solid var(--line);border-radius:11px;background:#0d1728;color:var(--ink);padding:12px 13px;outline:none}.field:focus{border-color:var(--accent)}.swatches{display:flex;gap:9px;flex-wrap:wrap}.swatch{width:30px;height:30px;border:2px solid #ffffff35;border-radius:50%;padding:0}.swatch.active{outline:3px solid var(--mint);outline-offset:2px}.avatarPreview{width:54px;height:54px;border-radius:50%;position:relative;overflow:hidden;border:3px solid #ffffffa8;background:#f4c9a5;display:inline-block;vertical-align:middle;margin-right:12px}.avatarPreview:before{content:"";position:absolute;left:0;right:0;top:0;height:19px;background:#29202a;border-radius:50% 50% 20% 20%}.avatarPreview:after{content:"";position:absolute;left:13px;right:13px;top:29px;height:5px;border-radius:99px;background:#6a3c32}.btn{border:1px solid #ffffff18;border-radius:11px;padding:11px 15px;background:#303f5d;color:var(--ink);font-weight:850;transition:transform .12s,border-color .12s,background .12s}.btn:hover{transform:translateY(-1px);border-color:#8a80ff88}.btn.primary{background:linear-gradient(135deg,#8478f6,#5a56bd);border-color:#b5adff66}.btn.mint{background:linear-gradient(135deg,#269e91,#227c83)}.btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}.btn.danger{background:#743a4a}.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.homeGrid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.hero{padding:26px;min-height:230px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#2b3f65,#252d54 56%,#1b3851);border:1px solid #6679a1;border-radius:18px;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:240px;height:240px;border:1px solid #ffffff20;border-radius:50%;right:-70px;top:-90px;box-shadow:0 0 0 24px #ffffff08,0 0 0 48px #ffffff06}.hero>*{position:relative;z-index:1}.hero .big{font-size:clamp(32px,5vw,48px);font-weight:1000;line-height:1.05;letter-spacing:-.05em}.gameCard{display:grid;gap:12px;background:#182740;border:1px solid #586c92;border-radius:18px;padding:22px}.gameIcon{height:110px;border-radius:14px;background:linear-gradient(135deg,#d1b0ff,#8185da 55%,#506b93);display:grid;place-items:center;color:#1a2440;font-size:48px;position:relative;overflow:hidden}.gameIcon:before,.gameIcon:after{content:"";position:absolute;width:66px;height:88px;border:3px solid #1c2c4d;border-radius:9px;background:#f7eddf;transform:rotate(-13deg);box-shadow:0 6px 18px #16234455}.gameIcon:after{transform:rotate(13deg);background:#dce9f6}.gameIcon span{position:relative;z-index:2;font-size:24px;font-weight:1000;color:#23345b}.gameTitle{font-size:22px;font-weight:1000}.onlineList{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.personTag{border:1px solid var(--line);background:#0f1a2b;border-radius:99px;padding:6px 10px;font-size:12px;color:#dae4f6}.personTag.me{border-color:#5b9f96;color:#a9f2dc}.joinBox{display:grid;grid-template-columns:1fr auto;gap:8px}.sectionTitle{font-size:17px;font-weight:950;margin:0 0 12px}.roomCode{font-size:clamp(28px,5vw,42px);font-weight:1000;letter-spacing:.18em;text-align:center;color:#f8d989;padding:14px;border-radius:13px;background:#10192a;border:1px dashed #8b7b55;margin:12px 0}.playerList{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin:16px 0}.playerCard{display:flex;align-items:center;gap:10px;background:#101a2a;border:1px solid var(--line);border-radius:12px;padding:11px}.playerDot{width:35px;height:35px;border-radius:50%;border:2px solid #ffffff75;flex:none}.playerName{font-weight:850}.playerRole{font-size:11px;color:var(--muted)}.roomMeta{color:var(--muted);font-size:12px}.gameLayout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr);gap:15px;align-items:start}.tableBoard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:linear-gradient(135deg,#214b4b,#173d43);border:8px solid #8c6548;border-radius:20px;padding:16px;min-height:230px}.tableSeat{background:#0f1b2a;border:1px solid #ffffff2b;border-radius:13px;padding:12px;display:flex;align-items:center;gap:9px;min-width:0}.tableSeat.active{border:2px solid var(--gold);box-shadow:0 0 0 2px #f1c96f22}.seatInfo{min-width:0;flex:1}.seatName{font-size:13px;font-weight:900;overflow-wrap:anywhere}.seatScore{font-size:12px;color:#b8c8dc}.seatBadge{font-size:10px;color:var(--gold);font-weight:900}.tableCenter{grid-column:1/-1;text-align:center;background:#173039;border:1px dashed #8ac7b5;border-radius:13px;padding:12px;color:#d9fff3;font-weight:900}.scoreList{display:grid;gap:8px}.scoreLine{display:flex;justify-content:space-between;gap:12px;background:#101a2a;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px}.scoreLine b{color:var(--mint)}.controlPanel{display:grid;gap:12px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.actionCard{display:grid;gap:6px;place-items:center;min-height:85px;background:#263958;border:1px solid #53698c;border-radius:12px;color:#fff;font-size:14px;font-weight:950}.actionCard small{font-size:11px;color:#c3cee0;font-weight:650}.actionCard.selected{border:2px solid var(--gold);background:#554b37}.resultItem{border:1px solid var(--line);border-radius:10px;padding:10px;background:#101a2a;font-size:13px;display:flex;justify-content:space-between;gap:10px}.positive{color:var(--mint)}.negative{color:var(--red)}.notice{padding:10px 12px;border-radius:10px;background:#ffffff09;border:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.6}.hidden{display:none!important}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#eef3ff;color:#17243a;border-radius:11px;padding:10px 15px;font-size:13px;font-weight:850;box-shadow:0 8px 30px #0005;z-index:20;max-width:calc(100% - 30px);text-align:center}.small{font-size:12px}.muted{color:var(--muted)}@media(max-width:760px){body{padding:14px}.homeGrid,.gameLayout{grid-template-columns:1fr}.hero{min-height:190px}.panel{padding:17px}.cards{grid-template-columns:1fr}.actionCard{min-height:58px;grid-template-columns:1fr auto;justify-items:start;padding:11px 14px}.tableBoard{padding:10px;border-width:5px}.topbar{margin-bottom:16px}.row>*{flex:1 1 130px}}
 </style>
 </head>
 <body>
-<div id="hud">
- <div class="topbar"><div class="brand">VARIOUS<span>_</span>GAMES 3D</div><div class="status" id="connection">● 연결 중</div></div>
- <div class="self-name hidden" id="selfName"></div>
- <div class="hint" id="hint">WASD 이동 · 마우스 드래그로 시점 회전 · 장소에 가까이 가서 E</div>
+<div class="app">
+ <header class="topbar"><div class="brand">VARIOUS<span>_</span>GAMES</div><div class="connection" id="connection">● 연결 확인 중</div></header>
+
+ <main class="page active" id="profilePage">
+  <section class="panel profileWrap">
+   <div class="eyebrow">PLAYER SETUP</div><h1 class="title">캐릭터 만들기</h1><p class="sub">닉네임과 색상을 정하고 2D 온라인 로비에 입장하세요.</p>
+   <div style="display:flex;align-items:center;margin:18px 0"><span class="avatarPreview" id="profilePreview"></span><div><b id="previewName">플레이어</b><div class="muted small">나의 프로필</div></div></div>
+   <label class="fieldLabel" for="nickname">닉네임</label><input id="nickname" class="field" maxlength="12" placeholder="닉네임 (최대 12자)">
+   <span class="fieldLabel">헤어 색상</span><div class="swatches" id="hairSwatches"></div>
+   <span class="fieldLabel">피부 색상</span><div class="swatches" id="skinSwatches"></div>
+   <div style="margin-top:20px"><button class="btn primary" id="enterWorld" style="width:100%">2D 로비 입장</button></div>
+  </section>
+ </main>
+
+ <main class="page" id="homePage">
+  <div class="homeGrid">
+   <section class="hero">
+    <div><div class="eyebrow">ONLINE GAME LOBBY · 2D</div><div class="big">같이 모여서<br>한 판 하자!</div><p class="sub">복잡한 3D 이동 없이, 화면에서 바로 방을 만들고 참가할 수 있어요.</p></div>
+    <div style="display:flex;align-items:center"><span class="avatarPreview" id="homeAvatar"></span><div><b id="welcomeName"></b><div class="muted small">온라인 플레이어 · <span id="onlineCount">0</span>명</div></div></div>
+   </section>
+   <section class="panel">
+    <h2 class="sectionTitle">온라인 로비</h2><p class="sub">현재 접속한 플레이어</p><div class="onlineList" id="onlinePlayers"><span class="muted small">접속 정보 불러오는 중…</span></div>
+    <div class="notice" style="margin-top:16px">플레이어는 닉네임과 함께 표시됩니다. 방 코드는 친구에게 공유해서 참가할 수 있어요.</div>
+   </section>
+   <section class="gameCard">
+    <div class="gameIcon"><span>FAKE OUT</span></div>
+    <div><div class="eyebrow">ONLY GAME · 2–4 PLAYERS</div><div class="gameTitle">FAKE OUT</div><p class="sub">상대의 주장과 비밀 행동을 읽고, 공격과 방어를 선택하는 심리전 게임.</p></div>
+    <button class="btn primary" id="createRoom">FAKE OUT 방 만들기</button>
+   </section>
+   <section class="panel">
+    <h2 class="sectionTitle">방 코드로 참가</h2><p class="sub">친구가 만든 6자리 코드를 입력하세요.</p>
+    <div class="joinBox"><input class="field" id="joinCode" maxlength="6" placeholder="예: A8K2QZ" autocomplete="off"><button class="btn mint" id="joinRoom">참가</button></div>
+    <p class="sub small" style="margin-top:12px">방은 2~4명까지 참가할 수 있습니다.</p>
+   </section>
+  </div>
+ </main>
+
+ <main class="page" id="roomPage">
+  <section class="panel" style="max-width:760px;margin:5vh auto">
+   <div class="eyebrow">FAKE OUT · ROOM</div><h1 class="title">대기실</h1><p class="sub">친구가 참가할 때까지 기다리거나 방 코드를 공유하세요.</p>
+   <div class="roomCode" id="roomCode">------</div>
+   <div class="row"><button class="btn" id="copyCode">코드 복사</button><button class="btn ghost" id="leaveRoom">방 나가기</button></div>
+   <h2 class="sectionTitle" style="margin-top:22px">참가자 <span class="muted small" id="roomCount">0/4</span></h2>
+   <div class="playerList" id="roomPlayers"></div>
+   <div id="roomNote" class="notice">최소 2명이 모이면 방장이 게임을 시작할 수 있습니다.</div>
+   <button class="btn primary" id="startGame" style="width:100%;margin-top:16px" disabled>게임 시작</button>
+  </section>
+ </main>
+
+ <main class="page" id="gamePage">
+  <div class="row" style="justify-content:space-between;margin-bottom:14px"><div><div class="eyebrow">FAKE OUT · TABLE</div><h1 class="title" style="margin:3px 0">심리전 테이블</h1><div class="sub" id="gameStatus">게임 준비 중</div></div><button class="btn ghost" id="returnLobby" style="flex:0 0 auto">방 나가기</button></div>
+  <div class="gameLayout">
+   <section class="panel controlPanel">
+    <div class="tableBoard" id="tableBoard"></div>
+    <div><h2 class="sectionTitle">이번 라운드</h2><div class="notice" id="roundHint">각자 비밀 행동을 선택하세요.</div></div>
+    <div id="gameControls"></div>
+   </section>
+   <aside class="panel controlPanel"><h2 class="sectionTitle">점수판</h2><div class="scoreList" id="scores"></div><div class="notice">턴 순서는 방 참가 순서입니다. 게임은 정해진 라운드 수 없이 진행되며, 현재 턴 플레이어가 종료를 선택할 수 있습니다.</div></aside>
+  </div>
+ </main>
 </div>
-<div id="profile">
- <h1>나만의 캐릭터 만들기</h1><p class="sub">로비에서 사용할 캐릭터를 꾸며 보세요.</p>
- <label class="label" for="nickname">닉네임</label><input id="nickname" class="field" maxlength="12" placeholder="닉네임 (최대 12자)">
- <span class="label">헤어 색깔</span><div class="swatches" id="hairSwatches"></div>
- <span class="label">피부 색깔</span><div class="swatches" id="skinSwatches"></div>
- <div class="row"><button class="btn" id="enterWorld">로비 입장</button></div>
-</div>
-<div id="interact" class="hidden">
- <h2 id="stationTitle">게임 스테이션</h2><p class="sub" id="stationDesc">원하는 게임을 선택하세요.</p>
- <div id="gameOptions"></div>
- <label class="label">방 코드로 참가 (선택)</label><input id="joinCode" class="field" maxlength="6" placeholder="6자리 코드">
- <div class="row"><button class="btn" id="createRoom">선택한 게임 방 만들기</button><button class="btn alt" id="joinRoom">코드로 참가</button></div>
- <div class="row"><button class="btn alt" id="soloExplore">혼자 맵 구경</button><button class="btn alt" id="closeInteract">나가기</button></div>
-</div>
-<div id="roomPanel" class="hidden">
- <h2 id="roomTitle">방 대기실</h2><div class="code" id="roomCode">------</div><p class="sub" id="roomGameName">게임 준비 중</p>
- <div class="playerlist" id="roomPlayers"></div>
- <div class="row"><button class="btn" id="startGame">게임 시작</button><button class="btn alt" id="leaveRoom">나가기</button></div>
- <p class="sub" id="roomNote">최소 3명, 최대 6명</p>
-</div>
-<div id="gamePanel" class="hidden">
- <h2 id="gameHeading">FAKE OUT</h2><p class="sub" id="gameStatus">게임을 준비하고 있어요.</p>
- <div id="scores"></div><div id="gameControls"></div>
- <div class="row"><button class="btn alt" id="returnLobby">로비로</button></div>
-</div>
-<div id="helpPanel"><b style="color:white">조작 방법</b><br>WASD / 방향키: 이동<br>마우스 드래그: 카메라 회전<br>E: 가까운 스테이션 이용<br>모바일: 왼쪽 조이스틱으로 이동</div>
-<div id="mobilePad"><div id="stick"></div></div>
-<script type="module">
-import * as THREE from 'https://esm.sh/three@0.180.0';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+<div id="toast" class="hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
 const SUPABASE_URL='https://jjjyskptvrvxdvezwylu.supabase.co';
 const SUPABASE_KEY='sb_publishable_jCHRnmns9HBnu2U9FlEKIg_eCrKVmt9';
-const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const hairColors=['#29202a','#5b3525','#d6a43c','#e5e2d7','#d94f52','#4c75d9','#6ac49d','#a16bd0'];
 const skinColors=['#f4c9a5','#d99b72','#a96c4d','#754b38','#f0d6b9'];
-let hairColor=localStorage.getItem('vg_hair')||hairColors[0],skinColor=localStorage.getItem('vg_skin')||skinColors[0];
-let player={id:localStorage.getItem('vg_id')||crypto.randomUUID(),name:localStorage.getItem('vg_name')||'',hair:hairColor,skin:skinColor};
+let hairColor=localStorage.getItem('vg_hair')||hairColors[0];
+let skinColor=localStorage.getItem('vg_skin')||skinColors[0];
+const player={id:localStorage.getItem('vg_id')||crypto.randomUUID(),name:localStorage.getItem('vg_name')||'',hair:hairColor,skin:skinColor};
 localStorage.setItem('vg_id',player.id);
-let renderer,scene,camera,clock,avatar,remoteAvatars=new Map(),lobbyChannel=null,roomChannel=null,inputBound=false;
-let worldMode='lobby',activeStation=null,selectedGame='fake_out',room=null,isHost=false,roomPlayers=[],gameState=null;
-let houseFloor=0,secretState=null;const goodMissions=['발전기 고치기','설거지하기','강아지 집 청소하기','농장에 물주기','거실 청소하기','식탁 정리하기','전등 수리하기','화분에 물주기'];const badMissions=['전력 장치 방해하기','식량 창고 어지럽히기','수도 장치 방해하기','보안 장치 끄기','발전기 부품 숨기기','관개 장치 망가뜨리기','통신 장치 교란하기','조명 회로 방해하기','창고 물품 숨기기','비상 설비 방해하기','주방 설비 방해하기'];
-let move={x:0,z:0},keys={},yaw=0,cameraPitch=0,lastMoveSend=0,lastSentPos={x:999,z:999},dragging=false,lastPointer={x:0,y:0},worldColliders=[],worldBounds={minX:-19,maxX:19,minZ:-17,maxZ:17},soloExplore=false,stationReturn={x:0,z:12};
-const stationPositions=[[-8,0,-3],[0,0,-9],[8,0,-3]];
-const gameNames={fake_out:'FAKE OUT',secret_order:'SECRET ORDER'};
-function toast(t){$('hint').textContent=t;setTimeout(()=>{$('hint').textContent='WASD 이동 · 마우스 드래그로 시점 회전 · 장소에 가까이 가서 E'},2600)}
-function swatches(id,colors,current,fn){$(id).innerHTML='';colors.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===current?' active':'');b.style.background=c;b.onclick=()=>{fn(c);swatches(id,colors,c,fn)};$(id).append(b)})}
-swatches('hairSwatches',hairColors,hairColor,c=>hairColor=c);swatches('skinSwatches',skinColors,skinColor,c=>skinColor=c);
+let lobbyChannel=null,roomChannel=null,room=null,isHost=false,roomPlayers=[],gameState=null,roundPrivateActions={},onlinePlayers=[];
+let toastTimer=null;
+function toast(message){const t=$('toast');t.textContent=message;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),2600);}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));}
+function swatches(id,colors,current,onPick){$(id).innerHTML='';colors.forEach(color=>{const b=document.createElement('button');b.className='swatch'+(color===current?' active':'');b.style.background=color;b.setAttribute('aria-label',color);b.onclick=()=>{onPick(color);swatches(id,colors,color,onPick);updatePreview();};$(id).append(b);});}
+function updatePreview(){const name=$('nickname').value.trim()||player.name||'플레이어';$('previewName').textContent=name;$('profilePreview').style.background=skinColor;$('profilePreview').style.setProperty('--hair',hairColor);$('profilePreview').style.backgroundImage='linear-gradient('+hairColor+','+hairColor+')';$('profilePreview').style.backgroundSize='100% 19px';$('profilePreview').style.backgroundRepeat='no-repeat';$('homeAvatar').style.background=skinColor;$('homeAvatar').style.setProperty('--hair',hairColor);$('homeAvatar').style.backgroundImage='linear-gradient('+hairColor+','+hairColor+')';$('homeAvatar').style.backgroundSize='100% 19px';$('homeAvatar').style.backgroundRepeat='no-repeat';}
 $('nickname').value=player.name;
-function makeAvatar(name,hair,skin){
- const g=new THREE.Group();
- const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.78});
- const skinMat=mat(skin||'#f4c9a5'),hairMat=mat(hair||'#29202a'),shirtMat=mat('#6576d9'),pantsMat=mat('#35435c'),shoeMat=mat('#20283a');
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.55,4,8),shirtMat);body.position.y=.92;g.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.25,14,12),skinMat);head.position.y=1.58;g.add(head);
- const hairMesh=new THREE.Mesh(new THREE.SphereGeometry(.265,14,8,0,Math.PI*2,0,Math.PI*.58),hairMat);hairMesh.position.y=1.68;g.add(hairMesh);
- const legs=new THREE.Mesh(new THREE.BoxGeometry(.42,.48,.27),pantsMat);legs.position.set(0,.39,0);g.add(legs);
- const shoes=new THREE.Mesh(new THREE.BoxGeometry(.46,.14,.35),shoeMat);shoes.position.set(0,.12,.04);g.add(shoes);
- const badge=new THREE.Mesh(new THREE.BoxGeometry(.3,.13,.025),mat('#f5d36e'));badge.position.set(0,1.18,-.33);g.add(badge);
- const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=128;const labelCtx=labelCanvas.getContext('2d');labelCtx.fillStyle='#17243ddd';labelCtx.beginPath();labelCtx.roundRect(8,8,496,112,28);labelCtx.fill();labelCtx.fillStyle='#ffffff';labelCtx.font='bold 48px system-ui';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.fillText(String(name||'플레이어').slice(0,12),256,65);const labelTexture=new THREE.CanvasTexture(labelCanvas);const labelSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTexture,transparent:true,depthTest:false}));labelSprite.position.y=2.18;labelSprite.scale.set(1.7,.43,1);g.add(labelSprite);
- g.userData.label=name;return g;
+swatches('hairSwatches',hairColors,hairColor,color=>{hairColor=color;});
+swatches('skinSwatches',skinColors,skinColor,color=>{skinColor=color;});
+$('nickname').addEventListener('input',updatePreview);
+function renderOnlinePlayers(){const root=$('onlinePlayers');$('onlineCount').textContent=onlinePlayers.length;root.innerHTML='';if(!onlinePlayers.length){root.innerHTML='<span class="muted small">현재 온라인 플레이어가 없습니다.</span>';return;}onlinePlayers.slice(0,24).forEach(p=>{const s=document.createElement('span');s.className='personTag'+(p.id===player.id?' me':'');s.textContent=(p.id===player.id?'● ':'')+p.name;root.append(s);});}
+async function connectLobby(){
+ if(lobbyChannel)return;
+ lobbyChannel=supabase.channel('vg-public-lobby',{config:{presence:{key:player.id}}});
+ lobbyChannel.on('presence',{event:'sync'},()=>{onlinePlayers=Object.values(lobbyChannel.presenceState()).flat().sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));renderOnlinePlayers();});
+ lobbyChannel.subscribe(async status=>{if(status==='SUBSCRIBED'){ $('connection').textContent='● 온라인';await lobbyChannel.track({id:player.id,name:player.name,hair:player.hair,skin:player.skin,joinedAt:Date.now()});}});
 }
-function addBox(parent,x,y,z,w,h,d,color,opts={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.85}));m.position.set(x,y,z);if(opts.cast!==false)m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function addTextSprite(parent,text,x,y,z,color='#fff'){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#18243ddd';ctx.beginPath();ctx.roundRect(8,8,496,112,24);ctx.fill();ctx.fillStyle=color;ctx.font='bold 44px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,65);const tex=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));s.position.set(x,y,z);s.scale.set(4,1,1);parent.add(s)}
-function clearWorld(){worldColliders=[];while(scene.children.length){const o=scene.children.pop();if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}}remoteAvatars.clear()}
-function setupWorld(){
- if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);bindPointerControls();renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,150);clock=new THREE.Clock();}
- clearWorld();scene.background=new THREE.Color(worldMode==='house'?'#a8c4d4':'#91cbd7');scene.fog=new THREE.Fog(scene.background,28,75);
- scene.add(new THREE.HemisphereLight('#ffffff','#71849c',2.1));const sun=new THREE.DirectionalLight('#fff3d6',2.3);sun.position.set(-8,16,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
- if(worldMode==='lobby')buildLobby();else if(worldMode==='stationRoom')buildStationRoom();else if(worldMode==='fakeout')buildTable();else buildHouse();
- avatar=makeAvatar(player.name,player.hair,player.skin);scene.add(avatar);avatar.position.set(0,0,12);avatar.visible=false;
- if(worldMode==='stationRoom')avatar.position.set(0,0,3.2);
- if(worldMode==='fakeout')avatar.position.set(0,0,4);
- if(worldMode==='house')avatar.position.set(0,0,7);
- yaw=0;cameraPitch=0;
+function enterHome(){player.name=$('nickname').value.trim().slice(0,12)||player.name;if(!player.name){toast('닉네임을 입력해 주세요.');return;}player.hair=hairColor;player.skin=skinColor;localStorage.setItem('vg_name',player.name);localStorage.setItem('vg_hair',hairColor);localStorage.setItem('vg_skin',skinColor);$('welcomeName').textContent=player.name;updatePreview();showPage('homePage');connectLobby();}
+$('enterWorld').onclick=enterHome;
+function makeCode(){return Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');}
+function sortPresence(){return Object.values(roomChannel.presenceState()).flat().sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));}
+async function sendRoomState(){if(!room||!roomChannel)return;roomPlayers=sortPresence().slice(0,4);await roomChannel.send({type:'broadcast',event:'room_state',payload:{code:room.code,hostId:room.hostId,players:roomPlayers}});drawRoom();}
+function drawRoom(){
+ $('roomCode').textContent=room?.code||'------';$('roomCount').textContent=roomPlayers.length+'/4';$('roomPlayers').innerHTML='';
+ roomPlayers.forEach((p,i)=>{const d=document.createElement('div');d.className='playerCard';const dot=document.createElement('span');dot.className='playerDot';dot.style.background='linear-gradient('+p.hair+' 0 30%, '+p.skin+' 30% 100%)';const info=document.createElement('div');info.innerHTML='<div class="playerName"></div><div class="playerRole"></div>';info.querySelector('.playerName').textContent=String.fromCharCode(65+i)+' · '+p.name;info.querySelector('.playerRole').textContent=p.id===room?.hostId?'방장':'참가자';d.append(dot,info);$('roomPlayers').append(d);});
+ $('roomNote').textContent=roomPlayers.length<2?'최소 2명이 모이면 방장이 게임을 시작할 수 있습니다.':roomPlayers.length>=4?'참가자가 가득 찼습니다. 방장이 게임을 시작할 수 있습니다.':'2~4명 · 현재 '+roomPlayers.length+'명 참가 중';
+ $('startGame').disabled=!isHost||roomPlayers.length<2||roomPlayers.length>4;$('startGame').textContent=isHost?'게임 시작': '방장이 시작할 때까지 기다리기';
 }
-function addRectCollider(x,z,hw,hd){worldColliders.push({x,z,hw,hd})}
-function buildLobby(){
- worldBounds={minX:-19,maxX:19,minZ:-17,maxZ:17};
- addBox(scene,0,-.3,0,50,.5,50,'#83b978');addBox(scene,0,-.02,1,12,.08,32,'#e6d5ad');addBox(scene,0,-.01,-3,28,.08,20,'#d9c99f');
- const treeSpots=[[-17,-14],[-11,-15],[-3,-15],[5,-15],[13,-15],[17,-9],[17,5],[14,14],[6,15],[-4,15],[-13,14],[-17,7],[-17,-2]];treeSpots.forEach(([x,z],i)=>{addBox(scene,x,.8,z,.45,1.6,.45,'#8b5937');addRectCollider(x,z,.75,.75);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45,1),new THREE.MeshStandardMaterial({color:['#55a96d','#6bbd78','#459b68'][i%3]}));crown.position.set(x,2.65,z);crown.castShadow=true;scene.add(crown);});
- addBox(scene,0,1,-18,40,3,1,'#e8e0ca');addBox(scene,0,1,18,40,3,1,'#e8e0ca');addBox(scene,-20,1,0,1,3,38,'#e8e0ca');addBox(scene,20,1,0,1,3,38,'#e8e0ca');
- addBox(scene,-10,1,-8,1,2,7,'#e9dfca');addBox(scene,10,1,-8,1,2,7,'#e9dfca');addRectCollider(-10,-8,.7,3.7);addRectCollider(10,-8,.7,3.7);
- addBox(scene,-10,.45,7,3,.9,1,'#9b7655');addBox(scene,10,.45,7,3,.9,1,'#9b7655');addRectCollider(-10,7,1.8,.7);addRectCollider(10,7,1.8,.7);
- const fountain=new THREE.Mesh(new THREE.CylinderGeometry(2,2.3,.45,20),new THREE.MeshStandardMaterial({color:'#7ca7bb',roughness:.35}));fountain.position.set(0,.2,2);scene.add(fountain);const water=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.55,.08,24),new THREE.MeshStandardMaterial({color:'#6cc9d5',metalness:.2,roughness:.2}));water.position.set(0,.48,2);scene.add(water);const fountainBase=new THREE.Mesh(new THREE.CylinderGeometry(.48,.68,.72,12),new THREE.MeshStandardMaterial({color:'#d8e2e8',metalness:.15,roughness:.3}));fountainBase.position.set(0,.78,2);scene.add(fountainBase);const fountainStem=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,1.15,12),new THREE.MeshStandardMaterial({color:'#e6edf0',metalness:.2,roughness:.28}));fountainStem.position.set(0,1.65,2);scene.add(fountainStem);const fountainTop=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshStandardMaterial({color:'#77dce7',emissive:'#267e91',emissiveIntensity:.25,metalness:.25}));fountainTop.position.set(0,2.28,2);scene.add(fountainTop);const fountainJet=new THREE.Mesh(new THREE.CylinderGeometry(.055,.09,.72,10),new THREE.MeshStandardMaterial({color:'#8cecff',transparent:true,opacity:.78}));fountainJet.position.set(0,2.78,2);scene.add(fountainJet);addRectCollider(0,2,2.25,2.25);
- for(let i=0;i<8;i++){const x=-14+i*4;addBox(scene,x,.18,11,.8,.36,.8,'#e5b85c');addBox(scene,x,.18,-12,.8,.36,.8,'#e5b85c');}
- for(let i=0;i<6;i++){const x=-15+i*6;addBox(scene,x,1.8,-15,.16,3.6,.16,'#4b5664');const lamp=new THREE.Mesh(new THREE.SphereGeometry(.3,8,8),new THREE.MeshStandardMaterial({color:'#ffe5a3',emissive:'#f4c66a',emissiveIntensity:.5}));lamp.position.set(x,3.7,-15);scene.add(lamp);addRectCollider(x,-15,.35,.35);}
- const colors=['#ed9b59','#6e9ce8','#a37cdb'];const labels=['GAME GATE 01','GAME GATE 02','GAME GATE 03'];
- stationPositions.forEach((p,i)=>{const [x,_,z]=p;addRectCollider(x,z,2.2,1.15);addBox(scene,x,.8,z,4.1,1.6,1.4,colors[i]);addBox(scene,x,2.05,z,3.4,.9,1.25,'#fff0cf');addBox(scene,x,2.08,z-.74,2.8,.2,.12,'#34445b');addTextSprite(scene,labels[i],x,3.35,z);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,.12,8,24),new THREE.MeshStandardMaterial({color:colors[i],emissive:colors[i],emissiveIntensity:.18}));ring.position.set(x,1.1,z+.85);scene.add(ring);});
- addTextSprite(scene,'WELCOME TO VARIOUS GAMES',0,4,-1,'#ffe69a');
-}
-function buildStationRoom(){
- worldBounds={minX:-5.35,maxX:5.35,minZ:-5.35,maxZ:5.35};
- addBox(scene,0,-.3,0,12,.5,12,'#c9b9a0');addBox(scene,0,1.7,-6,12,3.4,.35,'#e9dfd0');addBox(scene,-6,1.7,0,.35,3.4,12,'#e9dfd0');addBox(scene,6,1.7,0,.35,3.4,12,'#e9dfd0');addBox(scene,0,1.7,6,12,3.4,.35,'#e9dfd0');
- addBox(scene,0,.15,-5.6,12,.3,.8,'#8b765e');addBox(scene,0,3.35,0,12,.2,12,'#f5ead7');
- addBox(scene,-3,.5,-2,1.5,1,.8,'#8d6849');addBox(scene,3,.5,-2,1.5,1,.8,'#8d6849');addBox(scene,-3,.5,2,1.5,1,.8,'#8d6849');addBox(scene,3,.5,2,1.5,1,.8,'#8d6849');
- addTextSprite(scene,'GAME ROOM',0,2.8,-5.3,'#ffe69a');
-}
-function buildTable(){
- addBox(scene,0,-.25,0,34,.5,34,'#a5c9ad');addBox(scene,0,-.05,0,18,.18,18,'#dfd1ad');
- const rug=new THREE.Mesh(new THREE.CircleGeometry(5,48),new THREE.MeshStandardMaterial({color:'#7283b5'}));rug.rotation.x=-Math.PI/2;rug.position.y=.05;scene.add(rug);
- const top=new THREE.Mesh(new THREE.CylinderGeometry(3.3,3.3,.35,12),new THREE.MeshStandardMaterial({color:'#8a5737'}));top.position.y=1.25;top.castShadow=true;scene.add(top);
- const leg=new THREE.Mesh(new THREE.CylinderGeometry(.65,.8,1.15,8),new THREE.MeshStandardMaterial({color:'#64412e'}));leg.position.y=.52;scene.add(leg);
- for(let i=0;i<4;i++){const a=i*Math.PI/2;const chair=new THREE.Group();addBox(chair,0,.55,0,.9,.15,.85,'#536e9d');addBox(chair,0,1.15,-.34,.9,1,.16,'#536e9d');chair.position.set(Math.cos(a)*4.2,0,Math.sin(a)*4.2);chair.rotation.y=-a;scene.add(chair);}
- for(let i=0;i<3;i++){const card=new THREE.Mesh(new THREE.BoxGeometry(.8,.05,1.2),new THREE.MeshStandardMaterial({color:['#f3e9cf','#e6a3a3','#a9b8e8'][i]}));card.position.set((i-1)*1.05,1.48,0);scene.add(card);}
- addTextSprite(scene,'FAKE OUT TABLE',0,4,-4,'#fff0b8');
- for(let i=0;i<4;i++){const w=addBox(scene,(i%2?1:-1)*7,.8,(i<2?-7:7),3,1.6,.5,'#8d6849');}
-}
-function buildHouse(){
- worldBounds={minX:-9,maxX:9,minZ:-8,maxZ:8};addBox(scene,0,-.35,0,32,.5,30,'#83a96e');
- const wall='#e9dfce';
- for(let f=0;f<3;f++){const y=f*3.55;addBox(scene,0,y-.12,0,20,.24,18,'#c9b18d');addBox(scene,0,y+1.6,-9,20,3.2,.35,wall);addBox(scene,-9.8,y+1.6,0,.35,3.2,18,wall);addBox(scene,9.8,y+1.6,0,.35,3.2,18,wall);addBox(scene,0,y+1.6,9,20,3.2,.35,wall);addBox(scene,-3.3,y+1.5,0,.18,3,.18,'#c7b69a');addBox(scene,3.3,y+1.5,0,.18,3,.18,'#c7b69a');addBox(scene,0,y+1.5,-3.2,6.5,.18,.18,'#c7b69a');
- for(let wx=-7;wx<=7;wx+=4){const w=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.15,.08),new THREE.MeshStandardMaterial({color:'#8ed4e8',metalness:.15,roughness:.2}));w.position.set(wx,y+2.05,-8.79);scene.add(w);const w2=w.clone();w2.position.z=8.79;scene.add(w2);}
- addBox(scene,-6,y+.55,-5,2.3,1.1,1.2,'#956c4b');addBox(scene,6,y+.5,-5,2.6,1,.9,'#627e9f');addBox(scene,-6,y+.55,5,2.3,1.1,1.2,'#7d6b9c');addBox(scene,6,y+.6,5,2.2,1.2,1.2,'#b58b62');addBox(scene,0,y+3.35,0,19.5,.12,17.5,'#f4eadb');addTextSprite(scene,['1F · 거실 / 주방','2F · 침실 / 서재','3F · 다락 / 취미방'][f],0,y+2.85,-8.4,'#fff0b8');}
- addBox(scene,0,11.05,0,20.4,.25,18.4,'#8b5740');const rl=new THREE.Mesh(new THREE.BoxGeometry(11,.35,19),new THREE.MeshStandardMaterial({color:'#75483c'}));rl.position.set(-2.65,12.1,0);rl.rotation.z=-.38;scene.add(rl);const rr=rl.clone();rr.position.x=2.65;rr.rotation.z=.38;scene.add(rr);
- addBox(scene,0,1.15,9.65,3.1,2.3,.35,'#79583e');addBox(scene,0,2.4,9.65,3.8,.25,1.4,'#a77b51');addBox(scene,0,.03,13,5,.08,7,'#c8b99c');
- for(let f=0;f<2;f++)for(let s=0;s<7;s++)addBox(scene,-.9+s*.28,f*3.55+.18+s*.19,.8+s*.25,.62,.22,1.15,'#8b765e');
- addTextSprite(scene,'계단 · E 키로 층 이동',0,2.5,3.5,'#ffe69a');
- const pts=[[-6,-5],[6,-5],[-6,5],[6,5],[0,-1],[0,6],[0,-6],[6,1]];pts.forEach(([x,z],i)=>{const y=(i%3)*3.55;const m=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.16,12),new THREE.MeshStandardMaterial({color:['#66c8a5','#e3b65f','#7aa8e8'][i%3],emissive:'#244c36',emissiveIntensity:.12}));m.position.set(x,y+.13,z);scene.add(m);});
- addBox(scene,0,.85,0,3.8,.35,2.2,'#80563a');for(const [x,z] of [[-2.5,0],[2.5,0],[0,-1.8],[0,1.8]])addBox(scene,x,.55,z,.7,1.1,.7,'#607a9a');const btn=new THREE.Mesh(new THREE.CylinderGeometry(.38,.42,.24,16),new THREE.MeshStandardMaterial({color:'#e34d55',emissive:'#8b1720',emissiveIntensity:.45}));btn.position.set(0,1.18,0);scene.add(btn);addTextSprite(scene,'비상소집 버튼',0,2.1,0,'#ffb8b8');
-}
-function makeRemote(p){const m=makeAvatar(p.name,p.hair,p.skin);m.userData.playerId=p.id;scene.add(m);return m}
-function updateRemotePlayers(list){if(worldMode!=='lobby')return;const seen=new Set();(list||[]).forEach(p=>{if(p.id===player.id)return;seen.add(p.id);let m=remoteAvatars.get(p.id);if(!m){m=makeRemote(p);remoteAvatars.set(p.id,m);}m.position.set(p.x||0,0,p.z||0);m.rotation.y=p.rot||0;});for(const [id,m] of remoteAvatars){if(!seen.has(id)){scene.remove(m);remoteAvatars.delete(id);}}}
-async function connectLobby(){lobbyChannel=supabase.channel('vg-public-lobby',{config:{presence:{key:player.id},broadcast:{ack:false}}});lobbyChannel.on('presence',{event:'sync'},()=>{const all=Object.values(lobbyChannel.presenceState()).flat();updateRemotePlayers(all)});lobbyChannel.on('broadcast',{event:'player_move'},({payload})=>{if(payload?.id===player.id)return;const old=remoteAvatars.get(payload.id);if(old){old.position.set(payload.x,0,payload.z);old.rotation.y=payload.rot||0;}else{const m=makeRemote(payload);m.position.set(payload.x,0,payload.z);remoteAvatars.set(payload.id,m);}});lobbyChannel.subscribe(async status=>{if(status==='SUBSCRIBED'){$('connection').textContent='● 온라인 로비 연결됨';await lobbyChannel.track({id:player.id,name:player.name,hair:player.hair,skin:player.skin,x:0,z:5,rot:0});}});}
-function nearestStation(){if(worldMode!=='lobby'||!avatar)return null;let best=null,dist=999;stationPositions.forEach((p,i)=>{const d=avatar.position.distanceTo(new THREE.Vector3(p[0],0,p[2]+1));if(d<2.7&&d<dist){dist=d;best=i;}});return best}
-function openStation(i){activeStation=i;stationReturn={x:avatar.position.x,z:avatar.position.z};worldMode='stationRoom';setupWorld();$('stationTitle').textContent='게임 스테이션 '+(i+1);$('stationDesc').textContent='게임을 선택하거나 혼자 맵을 구경하세요. 나가기는 오른쪽 버튼만 사용할 수 있어요.';$('gameOptions').innerHTML='';Object.entries(gameNames).forEach(([id,name])=>{const b=document.createElement('div');b.className='choice'+(selectedGame===id?' selected':'');b.innerHTML='<div><b>'+name+'</b><small>'+(id==='fake_out'?'3D 테이블 심리전 · 2~4명':'3층 주택 추리 게임 · 3~6명')+'</small></div>';b.onclick=()=>{selectedGame=id;[...$('gameOptions').children].forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};$('gameOptions').append(b)});$('interact').classList.remove('hidden');$('soloExplore').classList.remove('hidden');}
-async function createRoom(){if(!player.name){toast('먼저 캐릭터 닉네임을 설정해 주세요.');return}await enterRoom(makeCode(),selectedGame,true)}
-function makeCode(){return Array.from({length:6},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('')}
-async function enterRoom(code,gameId,create){
- if(roomChannel){await supabase.removeChannel(roomChannel);roomChannel=null}
- const ch=supabase.channel('vg-room-'+code,{config:{presence:{key:player.id},broadcast:{ack:true}}});
- ch.on('presence',{event:'sync'},()=>{const all=Object.values(ch.presenceState()).flat();roomPlayers=all.sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));drawRoom()});
- ch.on('broadcast',{event:'room_state'},({payload})=>{if(payload?.code===code){room=payload;isHost=room.hostId===player.id;roomPlayers=payload.players||roomPlayers;drawRoom()}});
- ch.on('broadcast',{event:'room_request'},async()=>{if(isHost)await sendRoomState()});
- ch.on('broadcast',{event:'game_start'},({payload})=>{gameState=payload;startSceneForGame();});
- ch.on('broadcast',{event:'fo_state'},({payload})=>{gameState=payload;renderFakeOut()});
- ch.on('broadcast',{event:'so_state'},({payload})=>{secretState=payload;gameState=payload;renderSecretOrder()});
- ch.on('broadcast',{event:'fo_action'},({payload})=>{if(isTurn()&&gameState?.phase==='actions')acceptAction(payload)});
- ch.on('broadcast',{event:'fo_prediction'},({payload})=>{if(isTurn()&&gameState?.phase==='predictions')acceptPrediction(payload)});
+async function enterRoom(code,create){
+ if(!player.name){toast('먼저 닉네임을 설정해 주세요.');showPage('profilePage');return;}
+ if(roomChannel){await supabase.removeChannel(roomChannel);roomChannel=null;}
+ const ch=supabase.channel('vg-room-'+code,{config:{presence:{key:player.id},broadcast:{ack:false}}});
+ roomChannel=ch;
+ ch.on('presence',{event:'sync'},()=>{roomPlayers=sortPresence().slice(0,4);if(room)drawRoom();if(isHost)sendRoomState();});
+ ch.on('broadcast',{event:'room_state'},({payload})=>{if(payload?.code!==code)return;room={code,gameId:'fake_out',hostId:payload.hostId};isHost=room.hostId===player.id;roomPlayers=(payload.players||[]).slice(0,4);drawRoom();});
+ ch.on('broadcast',{event:'room_request'},()=>{if(isHost)sendRoomState();});
+ ch.on('broadcast',{event:'room_closed'},()=>{toast('방장이 방을 종료했습니다.');cleanupRoom(false);});
+ ch.on('broadcast',{event:'game_start'},({payload})=>{gameState=payload;roundPrivateActions={};showPage('gamePage');renderFakeOut();});
+ ch.on('broadcast',{event:'fo_state'},({payload})=>{const old=gameState;gameState=payload;if(!old||old.turnIndex!==payload.turnIndex||old.turnNumber!==payload.turnNumber)roundPrivateActions={};renderFakeOut();});
+ ch.on('broadcast',{event:'fo_action'},({payload})=>{if(isTurn()&&gameState?.phase==='actions')acceptAction(payload);});
+ ch.on('broadcast',{event:'fo_prediction'},({payload})=>{if(isTurn()&&gameState?.phase==='predictions')acceptPrediction(payload);});
  ch.subscribe(async status=>{
   if(status!=='SUBSCRIBED')return;
-  if(create){room={code,gameId,hostId:player.id,createdAt:Date.now()};isHost=true;await ch.track({id:player.id,name:player.name,hair:player.hair,skin:player.skin,gameId,joinedAt:Date.now()});await sendRoomState();}
-  else{await new Promise(r=>setTimeout(r,550));const others=Object.values(ch.presenceState()).flat();if(!others.length){toast('방을 찾지 못했어요. 코드를 확인해 주세요.');await supabase.removeChannel(ch);return}room={code,gameId:others[0].gameId||gameId,hostId:others[0].id};isHost=false;await ch.track({id:player.id,name:player.name,hair:player.hair,skin:player.skin,gameId:room.gameId,joinedAt:Date.now()});ch.send({type:'broadcast',event:'room_request',payload:{id:player.id}});}
-  roomChannel=ch;worldMode='lobby';$('interact').classList.add('hidden');$('roomPanel').classList.remove('hidden');drawRoom();toast('방에 입장했어요.');
+  $('connection').textContent='● 방 연결됨';
+  if(create){
+   room={code,gameId:'fake_out',hostId:player.id,createdAt:Date.now()};isHost=true;
+   await ch.track({id:player.id,name:player.name,hair:player.hair,skin:player.skin,joinedAt:Date.now()});
+   roomPlayers=sortPresence().slice(0,4);await sendRoomState();showPage('roomPage');drawRoom();toast('FAKE OUT 방을 만들었습니다.');
+  }else{
+   await ch.track({id:player.id,name:player.name,hair:player.hair,skin:player.skin,joinedAt:Date.now()});
+   await new Promise(resolve=>setTimeout(resolve,450));
+   const others=sortPresence().filter(p=>p.id!==player.id);
+   if(!others.length){toast('방을 찾지 못했어요. 코드를 확인해 주세요.');await supabase.removeChannel(ch);roomChannel=null;showPage('homePage');return;}
+   room={code,gameId:'fake_out',hostId:others[0].id};isHost=false;roomPlayers=sortPresence().slice(0,4);
+   await ch.send({type:'broadcast',event:'room_request',payload:{id:player.id}});showPage('roomPage');drawRoom();toast('방에 참가했습니다.');
+  }
  });
 }
-async function sendRoomState(){if(!room||!roomChannel)return;roomPlayers=Object.values(roomChannel.presenceState()).flat().sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));await roomChannel.send({type:'broadcast',event:'room_state',payload:{...room,players:roomPlayers}});drawRoom()}
-function drawRoom(){$('roomCode').textContent=room?.code||'------';$('roomGameName').textContent=gameNames[room?.gameId]||'게임';$('roomPlayers').innerHTML='';roomPlayers.forEach((p,i)=>{const d=document.createElement('div');d.className='playerline';d.textContent=String.fromCharCode(65+i)+' · '+p.name+(p.id===room?.hostId?' (방장)':'');$('roomPlayers').append(d)});$('startGame').disabled=!isHost||roomPlayers.length<3;$('startGame').textContent=isHost?'게임 시작':'방장이 시작할 때까지 기다리기';$('roomNote').textContent=roomPlayers.length+'/6명 · 최소 3명 필요'}
-function makeSecretState(ps){const bad=ps[Math.floor(Math.random()*ps.length)].id;return {players:ps,roles:Object.fromEntries(ps.map(p=>[p.id,p.id===bad?'bad':'citizen'])),tasks:Object.fromEntries(ps.map(p=>[p.id,{main:0,side:0,meetings:2,mission:goodMissions[0],sideMission:goodMissions[1]}])),badProgress:0,meeting:null,winner:null};}
-function secretSend(){gameState=secretState;if(roomChannel)roomChannel.send({type:'broadcast',event:'so_state',payload:secretState});renderSecretOrder();}
-function renderSecretOrder(){if(!secretState)return;const me=secretState.tasks[player.id],role=secretState.roles[player.id];$('gameHeading').textContent='SECRET ORDER · 3층 주택';$('gameStatus').textContent=secretState.winner?(secretState.winner==='bad'?'나쁜 사람 승리':'시민 승리'):secretState.meeting?'비상소집 · 토론 / 투표':('내 역할: '+(role==='bad'?'나쁜 사람':'시민'));$('scores').innerHTML='<div class="scoreline"><span>나쁜 임무 진행도</span><b>'+secretState.badProgress+'/11</b></div><div class="scoreline"><span>내 임무</span><b>'+me.main+'개 완료</b></div><div class="scoreline"><span>비상소집</span><b>'+me.meetings+'/2회 남음</b></div>';const root=$('gameControls');root.innerHTML='';const add=h=>{const d=document.createElement('div');d.innerHTML=h;root.append(d);return d};if(secretState.winner){add('<p class="sub">게임 종료! '+(secretState.winner==='bad'?'나쁜 사람이 나쁜 임무 11개를 완료했습니다.':'시민이 나쁜 사람을 찾아냈습니다.')+'</p>');return;}if(secretState.meeting){if(avatar){avatar.position.x=0;avatar.position.z=4;avatar.position.y=houseFloor*3.55;}const left=Math.max(0,Math.ceil((secretState.meeting.endsAt-Date.now())/1000));add('<p class="sub">모두 식탁에 모였습니다. 남은 시간 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'</p><p class="sub">의심되는 사람을 선택하거나 투표를 건너뛰세요.</p>');const box=add('<div id="votes"></div><button class="btn alt" id="skipVote">투표 건너뛰기</button><p class="sub" id="voteCount"></p>');secretState.players.filter(p=>p.id!==player.id).forEach(p=>{const b=document.createElement('button');b.className='choice';b.textContent=p.name;b.onclick=()=>secretVote(p.id);box.querySelector('#votes').append(b)});box.querySelector('#skipVote').onclick=()=>secretVote('skip');$('voteCount').textContent=Object.keys(secretState.meeting.votes).length+'/'+secretState.players.length+'명 투표';}else{add('<p class="sub">현재 '+(houseFloor+1)+'층 · 계단에서 E를 눌러 층 이동</p><p class="sub">내 임무: <b>'+me.mission+'</b></p>'+(role==='bad'?'<p class="sub">보조 선행 임무: '+me.sideMission+'</p><button class="btn alt" id="sideMission">선한 보조 임무 완료</button>':'')+'<p class="sub">빛나는 임무 표식 근처에서 E를 누르세요. 중앙 식탁의 빨간 버튼도 E로 작동합니다.</p>');const side=$('sideMission');if(side)side.onclick=()=>{me.side++;me.sideMission=goodMissions[me.side%goodMissions.length];secretSend();toast('선한 보조 임무 완료!')};const b=add('<button class="btn" id="callMeeting">비상소집 ('+me.meetings+'회 남음)</button>');b.querySelector('button').disabled=me.meetings<=0;b.querySelector('button').onclick=callMeeting;}}
-function callMeeting(){if(!secretState||secretState.meeting||secretState.tasks[player.id].meetings<=0)return;secretState.tasks[player.id].meetings--;secretState.meeting={endsAt:Date.now()+120000,votes:{}};secretSend();toast('비상소집! 식탁으로 모이세요.');}
-function secretVote(v){if(!secretState?.meeting||secretState.meeting.votes[player.id])return;secretState.meeting.votes[player.id]=v;if(Object.keys(secretState.meeting.votes).length>=secretState.players.length)resolveVote();else secretSend();}
-function resolveVote(){const votes=secretState.meeting?.votes||{},tally={};Object.values(votes).forEach(v=>{if(v!=='skip')tally[v]=(tally[v]||0)+1});const ranked=Object.entries(tally).sort((a,b)=>b[1]-a[1]);if(ranked.length&&(!ranked[1]||ranked[0][1]>ranked[1][1])){if(secretState.roles[ranked[0][0]]==='bad')secretState.winner='citizen';}secretState.meeting=null;secretSend();}
-function doSecretTask(){if(!secretState||secretState.meeting||secretState.winner)return;const me=secretState.tasks[player.id],role=secretState.roles[player.id];me.main++;if(role==='bad'){secretState.badProgress++;me.mission=badMissions[secretState.badProgress%badMissions.length];me.sideMission=goodMissions[me.side%goodMissions.length];if(secretState.badProgress>=11)secretState.winner='bad';}else me.mission=goodMissions[me.main%goodMissions.length];secretSend();toast('임무 완료!');}
-function interactSecret(){if(worldMode!=='house'||!secretState||secretState.meeting)return;const x=avatar.position.x,z=avatar.position.z;if(Math.hypot(x,z)<1.9){callMeeting();return;}if(Math.hypot(x,z-2.5)<2.2){houseFloor=(houseFloor+1)%3;avatar.position.y=houseFloor*3.55;toast((houseFloor+1)+'층으로 이동');return;}const pts=[[-6,-5],[6,-5],[-6,5],[6,5],[0,-1],[0,6],[0,-6],[6,1]];if(pts.some(([px,pz])=>Math.hypot(x-px,z-pz)<2.2))doSecretTask();else toast('임무 표식이나 계단, 식탁 가까이에서 E를 누르세요.');}
-setInterval(()=>{if(secretState?.meeting&&Date.now()>=secretState.meeting.endsAt)resolveVote();},500);
-function isTurn(){return gameState?.players?.[gameState.turnIndex]?.id===player.id}
-function newGameState(){const ps=roomPlayers.slice(0,6).map(p=>({id:p.id,name:p.name,hair:p.hair,skin:p.skin}));if(room?.gameId==='secret_order')return makeSecretState(ps);const scores={};ps.forEach(p=>scores[p.id]=0);return {players:ps,scores,turnIndex:0,turnNumber:1,phase:'actions',submissions:{},turnAction:null,predictions:{},results:[]}}
-function startSceneForGame(){ $('roomPanel').classList.add('hidden');$('interact').classList.add('hidden');$('gamePanel').classList.remove('hidden');soloExplore=false;worldMode=room.gameId==='fake_out'?'fakeout':'house';setupWorld();if(worldMode==='fakeout')renderFakeOut();else{secretState=gameState;houseFloor=0;avatar.position.y=0;renderSecretOrder();}}
-$('startGame').onclick=async()=>{if(!isHost||roomPlayers.length<2)return;gameState=newGameState();await roomChannel.send({type:'broadcast',event:'game_start',payload:gameState});startSceneForGame();};
-function sendGameState(){if(roomChannel)roomChannel.send({type:'broadcast',event:'fo_state',payload:gameState});renderFakeOut()}
-function acceptAction(p){if(!gameState.submissions[p.from]&&gameState.players.some(x=>x.id===p.from)&&p.from!==gameState.players[gameState.turnIndex].id){gameState.submissions[p.from]={action:p.action,claim:p.claim};if(Object.keys(gameState.submissions).length===gameState.players.length-1)gameState.phase='turn_action';sendGameState()}}
-function acceptPrediction(p){if(!gameState.predictions[p.from]&&gameState.players.some(x=>x.id===p.from)&&p.from!==gameState.players[gameState.turnIndex].id){gameState.predictions[p.from]=p.prediction;if(Object.keys(gameState.predictions).length===gameState.players.length-1)scoreTurn();else sendGameState()}}
-function scoreTurn(){const turn=gameState.players[gameState.turnIndex];let td=0;const rows=[];for(const p of gameState.players.filter(x=>x.id!==turn.id)){const s=gameState.submissions[p.id];if(!s)continue;let d=0,detail='';if(gameState.turnAction==='ATTACK!!'){if(s.action==='PROTECT!!'){td--;detail='방어에 막힘'}else if(s.action==='FAKE!!'){td+=2;detail='속임수 간파'}else detail='동일 행동'}else{if(s.action==='ATTACK!!'){td++;detail='공격을 방어'}else if(s.action==='FAKE!!'){d++;detail='속임수 카드'}else detail='동일 행동'}if(s.claim!==s.action&&gameState.turnAction===s.claim){if(s.action==='FAKE!!'){td-=3;d+=2}else{td--;d++}detail+=' · 거짓말 성공'}if(gameState.predictions[p.id]===gameState.turnAction)d++;gameState.scores[p.id]+=d;rows.push({name:p.name,delta:d,detail})}if(gameState.players.filter(x=>x.id!==turn.id).every(p=>gameState.submissions[p.id]?.action==='FAKE!!'))td+=3;gameState.scores[turn.id]+=td;rows.unshift({name:turn.name,delta:td,detail:'턴 플레이어'});gameState.results=rows;gameState.phase='result';sendGameState()}
-function renderFakeOut(){
- if(!gameState)return;$('gameHeading').textContent='FAKE OUT · 3D TABLE';const turn=gameState.players[gameState.turnIndex];$('gameStatus').textContent='턴 '+gameState.turnNumber+' · '+turn.name+' 차례 · '+({actions:'상대 카드 제출',turn_action:'턴 플레이어 선택',predictions:'행동 예측',result:'결과 공개',finished:'게임 종료'}[gameState.phase]);
- $('scores').innerHTML=gameState.players.map((p,i)=>'<div class="scoreline"><span>'+String.fromCharCode(65+i)+' · '+p.name+'</span><b>'+(gameState.scores[p.id]||0)+'점</b></div>').join('');
- const root=$('gameControls');root.innerHTML='';
- const add=(html)=>{const d=document.createElement('div');d.innerHTML=html;root.append(d);return d};
- if(gameState.phase==='actions'&&turn.id!==player.id&&!gameState.submissions[player.id]){const box=add('<p class="sub">비밀 카드와 상대에게 보일 주장을 선택하세요.</p><div class="cards" id="pickcards"></div><div class="cards" id="claims"></div><button class="btn" id="sendPick">비밀 제출</button>');let act=null,claim=null;[['ATTACK!!','공격'],['PROTECT!!','방어'],['FAKE!!','속임수']].forEach(([v,l])=>{const b=document.createElement('button');b.className='card';b.innerHTML=v+'<small>'+l+'</small>';b.onclick=()=>{act=v;[...box.querySelectorAll('#pickcards button')].forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};box.querySelector('#pickcards').append(b)});[['ATTACK!!','나는 ATTACK!!을 쓸 거야!'],['PROTECT!!','나는 PROTECT!!를 쓸 거야!']].forEach(([v,l])=>{const b=document.createElement('button');b.className='card';b.textContent=l;b.onclick=()=>{claim=v;[...box.querySelectorAll('#claims button')].forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};box.querySelector('#claims').append(b)});box.querySelector('#sendPick').onclick=()=>{if(!act||!claim)return toast('카드와 주장을 모두 선택하세요.');const p={from:player.id,action:act,claim};roomChannel.send({type:'broadcast',event:'fo_action',payload:p});if(isTurn())acceptAction(p);toast('비밀 선택을 제출했어요.')}}
- else if(gameState.phase==='actions'&&turn.id===player.id){add('<p class="sub">다른 플레이어들이 비밀 카드를 고르는 중이에요.</p>')}
- else if(gameState.phase==='turn_action'&&turn.id===player.id){const box=add('<p class="sub">도착한 주장</p><div id="claimsView"></div><div class="cards" id="turnCards"></div>');Object.entries(gameState.submissions).forEach(([id,s])=>{const p=gameState.players.find(x=>x.id===id);const d=document.createElement('div');d.className='scoreline';d.textContent=p.name+': '+(s.claim==='ATTACK!!'?'나는 ATTACK!!을 쓸 거야!':'나는 PROTECT!!를 쓸 거야!');box.querySelector('#claimsView').append(d)});['ATTACK!!','PROTECT!!'].forEach(v=>{const b=document.createElement('button');b.className='card';b.textContent=v;b.onclick=()=>{gameState.turnAction=v;gameState.phase='predictions';sendGameState()};box.querySelector('#turnCards').append(b)})}
- else if(gameState.phase==='predictions'&&turn.id!==player.id&&!gameState.predictions[player.id]){const box=add('<p class="sub">턴 플레이어가 선택한 카드를 예측하세요.</p><div class="cards" id="predicts"></div>');['ATTACK!!','PROTECT!!','FAKE!!'].forEach(v=>{const b=document.createElement('button');b.className='card';b.textContent=v;b.onclick=()=>{const p={from:player.id,prediction:v};roomChannel.send({type:'broadcast',event:'fo_prediction',payload:p});if(isTurn())acceptPrediction(p);toast('예측을 제출했어요.')};box.querySelector('#predicts').append(b)})}
- else if(gameState.phase==='predictions'){add('<p class="sub">상대의 예측을 기다리는 중이에요.</p>')}
- else if(gameState.phase==='result'){add('<h3>이번 턴 결과</h3>'+gameState.results.map(r=>'<div class="scoreline"><span>'+r.name+' · '+r.detail+'</span><b>'+((r.delta>0?'+':'')+r.delta)+'</b></div>').join(''));if(turn.id===player.id)add('<div class="row"><button class="btn" id="nextRound">다음 차례</button><button class="btn alt" id="finishGame">종료</button></div>');const n=$('nextRound');if(n)n.onclick=()=>{gameState.turnIndex=(gameState.turnIndex+1)%gameState.players.length;if(!gameState.turnIndex)gameState.turnNumber++;gameState.phase='actions';gameState.submissions={};gameState.predictions={};gameState.turnAction=null;gameState.results=[];sendGameState()};const f=$('finishGame');if(f)f.onclick=()=>{gameState.phase='finished';sendGameState()}}
- else if(gameState.phase==='finished'){add('<p class="sub">게임이 종료됐어요.</p>')}
+$('createRoom').onclick=()=>enterRoom(makeCode(),true);
+$('joinRoom').onclick=()=>{const code=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){toast('6자리 방 코드를 입력하세요.');return;}enterRoom(code,false);};
+$('joinCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6));
+$('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(room?.code||'');toast('방 코드를 복사했습니다.');}catch{toast('방 코드: '+(room?.code||''));}};
+function cleanupRoom(showHome=true){const ch=roomChannel;roomChannel=null;room=null;isHost=false;roomPlayers=[];gameState=null;roundPrivateActions={};if(ch)supabase.removeChannel(ch);$('connection').textContent=lobbyChannel?'● 온라인':'● 오프라인';if(showHome)showPage('homePage');}
+$('leaveRoom').onclick=async()=>{if(isHost&&roomChannel)await roomChannel.send({type:'broadcast',event:'room_closed',payload:{}});cleanupRoom(true);toast('방에서 나왔습니다.');};
+$('returnLobby').onclick=async()=>{if(isHost&&roomChannel)await roomChannel.send({type:'broadcast',event:'room_closed',payload:{}});cleanupRoom(true);toast('게임 방에서 나왔습니다.');};
+function newGameState(){
+ const ps=roomPlayers.slice(0,4).map(p=>({id:p.id,name:p.name,hair:p.hair,skin:p.skin}));
+ const scores={};ps.forEach(p=>scores[p.id]=0);
+ return {players:ps,scores,turnIndex:0,turnNumber:1,phase:'actions',submissions:{},turnAction:null,predictions:{},results:[]};
 }
-$('enterWorld').onclick=async()=>{const n=$('nickname').value.trim().slice(0,12);if(!n)return toast('닉네임을 입력해 주세요.');player.name=n;player.hair=hairColor;player.skin=skinColor;$('selfName').textContent='내 닉네임 · '+n;$('selfName').classList.remove('hidden');localStorage.setItem('vg_name',n);localStorage.setItem('vg_hair',hairColor);localStorage.setItem('vg_skin',skinColor);$('profile').classList.add('hidden');worldMode='lobby';setupWorld();await connectLobby()};
-$('createRoom').onclick=createRoom;$('joinRoom').onclick=async()=>{const code=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code))return toast('6자리 방 코드를 입력하세요.');await enterRoom(code,'fake_out',false)};
-$('closeInteract').onclick=()=>{if(worldMode==='stationRoom'){worldMode='lobby';setupWorld();avatar.position.set(stationReturn.x,0,stationReturn.z);$('interact').classList.add('hidden');toast('로비로 돌아왔어요.')}};
-$('soloExplore').onclick=()=>{soloExplore=true;$('interact').classList.add('hidden');$('gamePanel').classList.remove('hidden');$('scores').innerHTML='';$('gameControls').innerHTML='<p class="sub">혼자 맵을 둘러보는 중입니다. 언제든 로비로 돌아갈 수 있어요.</p>';$('gameHeading').textContent=gameNames[selectedGame]+' · 혼자 맵 구경';$('gameStatus').textContent='1인용 자유 탐험';worldMode=selectedGame==='fake_out'?'fakeout':'house';setupWorld();};
-$('leaveRoom').onclick=async()=>{if(roomChannel)await supabase.removeChannel(roomChannel);roomChannel=null;room=null;gameState=null;$('roomPanel').classList.add('hidden');toast('로비로 돌아왔어요.')};
-$('returnLobby').onclick=()=>{soloExplore=false;worldMode='lobby';$('gamePanel').classList.add('hidden');$('roomPanel').classList.add('hidden');setupWorld();};
-window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'&&$('profile').classList.contains('hidden')){if(worldMode==='lobby'&&$('interact').classList.contains('hidden')){const s=nearestStation();if(s!==null)openStation(s)}else if(worldMode==='house')interactSecret();}});
-window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-renderer; 
-function animate(){requestAnimationFrame(animate);if(!renderer)return;const dt=Math.min(clock.getDelta(),.04);if(avatar){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-move.z;let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x;const len=Math.hypot(f,side);if(len>0){f/=len;side/=len;const speed=5.5;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*side)*speed*dt,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*side)*speed*dt;const nx=avatar.position.x+dx,nz=avatar.position.z+dz;const blocked=(x,z)=>x<worldBounds.minX||x>worldBounds.maxX||z<worldBounds.minZ||z>worldBounds.maxZ||worldColliders.some(o=>Math.abs(x-o.x)<o.hw+.35&&Math.abs(z-o.z)<o.hd+.35);if(!blocked(nx,avatar.position.z))avatar.position.x=nx;if(!blocked(avatar.position.x,nz))avatar.position.z=nz;avatar.rotation.y=Math.atan2(dx,dz);const now=performance.now();if(worldMode==='lobby'&&lobbyChannel&&now-lastMoveSend>110&&(Math.abs(avatar.position.x-lastSentPos.x)>.04||Math.abs(avatar.position.z-lastSentPos.z)>.04)){lastMoveSend=now;lastSentPos={x:avatar.position.x,z:avatar.position.z};lobbyChannel.send({type:'broadcast',event:'player_move',payload:{id:player.id,name:player.name,hair:player.hair,skin:player.skin,x:avatar.position.x,z:avatar.position.z,rot:avatar.rotation.y}});}}
- camera.position.set(avatar.position.x,avatar.position.y+1.62,avatar.position.z);camera.rotation.order='YXZ';camera.rotation.set(-cameraPitch,yaw,0);if(worldMode==='lobby'){const s=nearestStation();if(s!==null){$('hint').textContent='E 키를 눌러 게임 스테이션 '+(s+1)+' 이용하기';}else $('hint').textContent='1인칭 · WASD 이동 · 마우스 드래그로 시점 회전 · 가까이 가서 E';}}
- renderer.render(scene,camera)}
-animate();
-function bindPointerControls(){if(inputBound||!renderer)return;inputBound=true;const el=renderer.domElement;el.addEventListener('pointerdown',e=>{dragging=true;lastPointer={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',e=>{if(!dragging)return;yaw-=(e.clientX-lastPointer.x)*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-lastPointer.y)*.004,-.85,.85);lastPointer={x:e.clientX,y:e.clientY}});el.addEventListener('pointerup',()=>dragging=false);el.addEventListener('pointercancel',()=>dragging=false);}
-const pad=$('mobilePad'),stick=$('stick');let padPointer=null;pad.addEventListener('pointerdown',e=>{padPointer=e.pointerId;pad.setPointerCapture(e.pointerId);movePad(e)});pad.addEventListener('pointermove',e=>{if(e.pointerId===padPointer)movePad(e)});function movePad(e){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,L=Math.hypot(dx,dy),k=Math.min(1,42/(L||1));stick.style.left=(34+dx*k)+'px';stick.style.top=(34+dy*k)+'px';move.x=dx*k/42;move.z=dy*k/42}function resetPad(){padPointer=null;move.x=0;move.z=0;stick.style.left='33px';stick.style.top='33px'}pad.addEventListener('pointerup',resetPad);pad.addEventListener('pointercancel',resetPad);
-window.addEventListener('resize',()=>{if(renderer){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}});
-if(!player.name){$('profile').classList.remove('hidden')}else{$('profile').classList.remove('hidden')}
+function isTurn(){return gameState?.players?.[gameState.turnIndex]?.id===player.id;}
+function startGame(){
+ if(!isHost||roomPlayers.length<2||roomPlayers.length>4)return;
+ gameState=newGameState();roundPrivateActions={};roomChannel.send({type:'broadcast',event:'game_start',payload:gameState});showPage('gamePage');renderFakeOut();
+}
+$('startGame').onclick=startGame;
+function sendGameState(){if(roomChannel)roomChannel.send({type:'broadcast',event:'fo_state',payload:gameState});renderFakeOut();}
+function acceptAction(p){
+ if(!gameState||!isTurn()||gameState.phase!=='actions'||gameState.submissions[p.from])return;
+ if(!gameState.players.some(x=>x.id===p.from&&x.id!==player.id))return;
+ if(!['ATTACK!!','PROTECT!!','FAKE!!'].includes(p.action)||!['ATTACK!!','PROTECT!!'].includes(p.claim))return;
+ roundPrivateActions[p.from]=p.action;gameState.submissions[p.from]={claim:p.claim};
+ if(Object.keys(gameState.submissions).length===gameState.players.length-1)gameState.phase='turn_action';
+ sendGameState();
+}
+function acceptPrediction(p){
+ if(!gameState||!isTurn()||gameState.phase!=='predictions'||gameState.predictions[p.from])return;
+ if(!gameState.players.some(x=>x.id===p.from&&x.id!==player.id)||!['ATTACK!!','PROTECT!!','FAKE!!'].includes(p.prediction))return;
+ gameState.predictions[p.from]=p.prediction;
+ if(Object.keys(gameState.predictions).length===gameState.players.length-1)scoreTurn();else sendGameState();
+}
+function scoreTurn(){
+ const turn=gameState.players[gameState.turnIndex];let turnDelta=0;const rows=[];
+ for(const p of gameState.players.filter(x=>x.id!==turn.id)){
+  const submission=gameState.submissions[p.id];if(!submission)continue;
+  const action=roundPrivateActions[p.id];let delta=0,detail='';
+  if(gameState.turnAction==='ATTACK!!'){
+   if(action==='PROTECT!!'){turnDelta--;detail='방어 선택';}
+   else if(action==='FAKE!!'){turnDelta+=2;detail='속임수 행동';}
+   else detail='공격 선택';
+  }else{
+   if(action==='ATTACK!!'){turnDelta++;detail='공격을 방어';}
+   else if(action==='FAKE!!'){delta++;detail='속임수 행동';}
+   else detail='방어 선택';
+  }
+  if(submission.claim!==action&&gameState.turnAction===submission.claim){
+   if(action==='FAKE!!'){turnDelta-=3;delta+=2;}else{turnDelta--;delta++;}
+   detail+=' · 거짓 주장 성공';
+  }
+  if(gameState.predictions[p.id]===gameState.turnAction)delta++;
+  gameState.scores[p.id]+=delta;rows.push({name:p.name,delta:delta,detail:detail});
+ }
+ if(gameState.players.filter(p=>p.id!==turn.id).every(p=>roundPrivateActions[p.id]==='FAKE!!'))turnDelta+=3;
+ gameState.scores[turn.id]+=turnDelta;rows.unshift({name:turn.name,delta:turnDelta,detail:'턴 플레이어'});
+ gameState.results=rows;gameState.phase='result';sendGameState();
+}
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function renderFakeOut(){
+ if(!gameState)return;
+ const turn=gameState.players[gameState.turnIndex];if(!turn)return;
+ const phaseLabels={actions:'비밀 행동 제출',turn_action:'턴 플레이어 행동 선택',predictions:'행동 예측',result:'결과 공개',finished:'게임 종료'};
+ $('gameStatus').textContent='라운드 '+gameState.turnNumber+' · '+turn.name+' 차례 · '+phaseLabels[gameState.phase];
+ $('roundHint').textContent=gameState.phase==='actions'?'턴 플레이어를 제외한 사람은 비밀 행동과 공개 주장을 제출합니다.':gameState.phase==='turn_action'?'턴 플레이어는 도착한 주장만 보고 ATTACK!! 또는 PROTECT!!를 선택합니다.':gameState.phase==='predictions'?'턴 플레이어의 행동을 예측하세요.':gameState.phase==='result'?'이번 라운드 결과입니다. 턴 플레이어가 다음 라운드를 시작하거나 게임을 끝낼 수 있습니다.':'게임이 종료되었습니다.';
+ const board=$('tableBoard');board.innerHTML='';
+ gameState.players.forEach((p,i)=>{const seat=el('div','tableSeat'+(i===gameState.turnIndex?' active':''));const dot=el('span','playerDot');dot.style.background='linear-gradient('+p.hair+' 0 30%, '+p.skin+' 30% 100%)';const info=el('div','seatInfo');info.append(el('div','seatName',p.name),el('div','seatScore',(gameState.scores[p.id]||0)+'점'));seat.append(dot,info);if(i===gameState.turnIndex)seat.append(el('span','seatBadge','TURN'));board.append(seat);});
+ const center=el('div','tableCenter','FAKE OUT  ·  '+(gameState.turnIndex+1)+' / '+gameState.players.length+'번째 플레이어');board.append(center);
+ const scoreRoot=$('scores');scoreRoot.innerHTML='';gameState.players.forEach((p,i)=>{const line=el('div','scoreLine');line.append(el('span',null,(i+1)+'. '+p.name),el('b',null,(gameState.scores[p.id]||0)+'점'));scoreRoot.append(line);});
+ const root=$('gameControls');root.innerHTML='';
+ const addNotice=t=>root.append(el('div','notice',t));
+ const addActionCards=(values,smallLabels,onPick)=>{const wrap=el('div','cards');values.forEach((value,i)=>{const b=el('button','actionCard');b.append(el('span',null,value),el('small',null,smallLabels[i]));b.onclick=()=>onPick(value,b);wrap.append(b);});root.append(wrap);return wrap;};
+ if(gameState.phase==='actions'){
+  if(turn.id===player.id)addNotice('다른 플레이어들이 비밀 행동과 주장을 제출하는 중입니다. ('+Object.keys(gameState.submissions).length+'/'+(gameState.players.length-1)+')');
+  else if(gameState.submissions[player.id])addNotice('비밀 선택을 제출했습니다. 다른 플레이어를 기다리는 중입니다.');
+  else{
+   let action=null,claim=null;
+   root.append(el('p','sub','비밀 행동을 고르고, 다른 사람에게 보일 주장을 선택하세요.'));
+   const actWrap=addActionCards(['ATTACK!!','PROTECT!!','FAKE!!'],['공격 행동','방어 행동','속임수 행동'],(v,b)=>{action=v;actWrap.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');});
+   const claimWrap=el('div','cards');[['ATTACK!!','공격하겠다고 주장'],['PROTECT!!','방어하겠다고 주장']].forEach(([v,label])=>{const b=el('button','actionCard');b.append(el('span',null,v),el('small',null,label));b.onclick=()=>{claim=v;claimWrap.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');};claimWrap.append(b);});root.append(el('p','sub','상대에게 보일 주장'),claimWrap);
+   const submit=el('button','btn primary','비밀 제출');submit.onclick=()=>{if(!action||!claim){toast('행동과 주장을 모두 선택하세요.');return;}gameState.submissions[player.id]={claim:claim};gameState.predictions=gameState.predictions||{};roomChannel.send({type:'broadcast',event:'fo_action',payload:{from:player.id,action:action,claim:claim}});renderFakeOut();};root.append(submit);
+  }
+ }else if(gameState.phase==='turn_action'){
+  if(turn.id!==player.id)addNotice('턴 플레이어가 도착한 주장을 확인하고 있습니다.');
+  else{
+   root.append(el('p','sub','도착한 주장을 확인하세요. 실제 비밀 행동은 결과에서 공개됩니다.'));
+   Object.entries(gameState.submissions).forEach(([id,s])=>{const p=gameState.players.find(x=>x.id===id);root.append(el('div','scoreLine',p.name+' · '+(s.claim==='ATTACK!!'?'ATTACK!!을 쓰겠다고 주장':'PROTECT!!를 쓰겠다고 주장')));});
+   const choices=addActionCards(['ATTACK!!','PROTECT!!'],['공격 선택','방어 선택'],v=>{gameState.turnAction=v;gameState.phase='predictions';gameState.predictions={};sendGameState();});
+  }
+ }else if(gameState.phase==='predictions'){
+  if(turn.id===player.id)addNotice('다른 플레이어들이 예측을 제출하고 있습니다. ('+Object.keys(gameState.predictions).length+'/'+(gameState.players.length-1)+')');
+  else if(gameState.predictions[player.id])addNotice('예측을 제출했습니다. 결과를 기다리는 중입니다.');
+  else{
+   root.append(el('p','sub','턴 플레이어가 선택할 행동을 예측하세요.'));
+   addActionCards(['ATTACK!!','PROTECT!!','FAKE!!'],['공격 예측','방어 예측','속임수 예측'],v=>{gameState.predictions[player.id]=v;roomChannel.send({type:'broadcast',event:'fo_prediction',payload:{from:player.id,prediction:v}});renderFakeOut();});
+  }
+ }else if(gameState.phase==='result'){
+  root.append(el('h3','sectionTitle','이번 라운드 결과'));
+  gameState.results.forEach(r=>{const line=el('div','resultItem');line.append(el('span',null,r.name+' · '+r.detail),el('b',r.delta>0?'positive':r.delta<0?'negative':'',((r.delta>0?'+':'')+r.delta)));root.append(line);});
+  if(turn.id===player.id){
+   const buttons=el('div','row');const next=el('button','btn primary','다음 차례');next.onclick=()=>{gameState.turnIndex=(gameState.turnIndex+1)%gameState.players.length;if(gameState.turnIndex===0)gameState.turnNumber++;gameState.phase='actions';gameState.submissions={};gameState.predictions={};gameState.turnAction=null;gameState.results=[];roundPrivateActions={};sendGameState();};const end=el('button','btn danger','게임 종료');end.onclick=()=>{gameState.phase='finished';sendGameState();};buttons.append(next,end);root.append(buttons);
+  }else addNotice('턴 플레이어가 다음 차례를 선택하고 있습니다.');
+ }else if(gameState.phase==='finished')addNotice('게임이 종료됐습니다. 점수판을 확인하고 방에서 나가세요.');
+}
+$('nickname').value=player.name;
+updatePreview();
+if(player.name){$('nickname').value=player.name;$('welcomeName').textContent=player.name;showPage('homePage');connectLobby();}else showPage('profilePage');
 </script>
-</body></html>
+</body>
+</html>
