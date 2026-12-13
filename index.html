@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131d">
+<title>VARIOUS GAMES</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1018;--panel:#171c29;--panel2:#202738;--line:#30394d;--text:#f4f6fb;--muted:#9aa6bc;--accent:#8b7cff;--accent2:#51d6bd;--danger:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#26234a 0,transparent 38%),radial-gradient(ellipse at 90% 10%,#12343a 0,transparent 30%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0}.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto;padding:34px 0 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:42px}.brand{font-weight:900;letter-spacing:.14em;font-size:14px;color:#c7c1ff}.brand span{color:var(--accent2)}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}
+.hero{margin-bottom:28px}.eyebrow{color:var(--accent2);font-size:12px;font-weight:800;letter-spacing:.18em}.hero h1{font-size:clamp(36px,7vw,64px);line-height:1;margin:12px 0 14px;letter-spacing:-.055em}.hero p{color:var(--muted);max-width:620px;line-height:1.65;margin:0}
+.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.panel{background:linear-gradient(160deg,rgba(30,37,55,.96),rgba(19,24,36,.96));border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 60px #0003}.panel h2{font-size:18px;margin:0 0 6px}.sub{font-size:13px;color:var(--muted);margin:0 0 18px}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game{position:relative;text-align:left;min-height:142px;padding:16px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);color:var(--text);transition:.18s}.game:hover{transform:translateY(-2px);border-color:#6d65b6}.game.selected{border:1px solid var(--accent);background:linear-gradient(145deg,#322e59,#20283b);box-shadow:0 0 0 2px #8b7cff20}.game:disabled{opacity:.48;cursor:not-allowed;transform:none}.game .icon{font-size:27px}.game strong{display:block;font-size:16px;margin:10px 0 4px}.game small{color:var(--muted);font-size:12px}.tag{position:absolute;right:12px;top:12px;font-size:10px;color:var(--accent2);border:1px solid #51d6bd55;padding:4px 7px;border-radius:99px}
+.formrow{display:flex;gap:9px;margin-top:14px}.field{width:100%;min-width:0;background:#0f1420;border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--text);outline:none}.field:focus{border-color:var(--accent)}.btn{background:var(--accent);color:white;border-radius:12px;padding:13px 17px;font-weight:800;white-space:nowrap}.btn:hover{filter:brightness(1.1)}.btn.secondary{background:#2a3347;color:#e9edfa;border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.joinbox{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}.joinbox h3{font-size:14px;margin:0 0 10px}.codeinput{text-transform:uppercase;letter-spacing:.16em;font-weight:800}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:14px}
+.hidden{display:none!important}.roomhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}.roomcode{font-size:clamp(28px,6vw,42px);letter-spacing:.15em;font-weight:900;color:#c7c1ff;margin:8px 0}.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:12px}.players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.player{background:#111725;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:11px}.avatar{width:34px;height:34px;border-radius:11px;background:#35305f;display:grid;place-items:center;font-weight:900;color:#d4ceff}.player small{display:block;color:var(--muted);margin-top:3px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.gameinfo{background:#111725;border:1px solid var(--line);border-radius:16px;padding:18px;line-height:1.65;color:var(--muted)}.gameinfo strong{color:var(--text)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e9eaff;color:#17152b;padding:12px 18px;border-radius:12px;font-weight:700;font-size:13px;box-shadow:0 10px 40px #0007;z-index:10;max-width:calc(100% - 30px)}
+footer{margin-top:28px;text-align:center;color:#65718a;font-size:11px;letter-spacing:.04em}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding-top:22px}.panel{padding:18px}.games{grid-template-columns:1fr 1fr}.formrow{flex-direction:column}.btn{width:100%}}
+@media(max-width:420px){.games,.players{grid-template-columns:1fr}.hero h1{font-size:39px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">VARIOUS<span>_</span>GAMES</div><div class="status"><i class="dot"></i><span id="connection">연결 준비 중</span></div></header>
+<main id="home">
+<section class="hero"><div class="eyebrow">PLAY TOGETHER</div><h1>오늘은 뭘<br>하고 놀까?</h1><p>친구들과 방을 만들고 게임을 골라 플레이하세요. 새로운 게임은 이곳에 계속 추가할 수 있어요.</p></section>
+<div class="layout">
+<section class="panel">
+<h2>게임 선택</h2><p class="sub">방을 만들 때 플레이할 게임을 선택하세요.</p>
+<div class="games" id="games"></div>
+<div class="formrow"><input id="nickname" class="field" maxlength="12" placeholder="닉네임 (최대 12자)"><button class="btn" id="createBtn">선택한 게임으로 방 만들기</button></div>
+<p class="note">방은 최대 4명까지 참여할 수 있어요. 방 코드를 친구에게 공유하세요.</p>
+</section>
+<aside class="panel">
+<h2>방 참가</h2><p class="sub">친구가 만든 방의 코드를 입력하세요.</p>
+<input id="joinCode" class="field codeinput" maxlength="6" placeholder="6자리 방 코드" autocomplete="off">
+<div class="formrow"><button class="btn secondary" id="joinBtn">방 참가하기</button></div>
+<div class="joinbox"><h3>현재 게임 목록</h3><p class="note" style="margin:0">게임이 추가되면 이 목록에서 선택할 수 있어요. 현재는 FAKE OUT을 먼저 준비하고 있어요.</p></div>
+</aside>
+</div>
+</main>
+<main id="room" class="hidden">
+<section class="panel">
+<div class="roomhead"><div><div class="eyebrow">ROOM LOBBY</div><h1 style="font-size:32px;margin:8px 0">친구들을 기다리는 중</h1><p class="sub" id="roomGameLabel"></p></div><div><span class="pill">방 코드</span><div class="roomcode" id="roomCodeText">------</div><button class="btn secondary" id="copyCodeBtn">코드 복사</button></div></div>
+<div style="height:1px;background:var(--line);margin:20px 0"></div>
+<h2>참가자 <span id="playerCount" style="color:var(--accent2)">0/4</span></h2>
+<div class="players" id="playerList"></div>
+<div class="gameinfo" id="roomGameInfo"></div>
+<div class="actions"><button class="btn" id="startBtn">게임 시작</button><button class="btn secondary" id="leaveBtn">로비로 나가기</button></div>
+<p class="note" id="roomHint">방장이 게임을 시작할 수 있어요. 참가자는 최대 4명입니다.</p>
+</section>
+</main>
+<main id="game" class="hidden">
+<section class="panel">
+<div class="eyebrow">GAME SELECTED</div><h1 id="gameTitle" style="font-size:34px;margin:10px 0">FAKE OUT</h1>
+<div class="gameinfo"><strong>게임 방 연결 완료!</strong><p id="gameMessage">이 방은 FAKE OUT으로 생성되었습니다. 현재 로비와 실시간 참가자 연결을 먼저 구현했습니다.</p><p>게임 순서는 A → B → C → D 순환으로 설계되어 있습니다. 매치 점수 판정은 세부 규칙을 더 확정한 뒤 연결할 수 있도록 분리해 두었습니다.</p></div>
+<div class="players" id="gamePlayers"></div>
+<div class="actions"><button class="btn secondary" id="backRoomBtn">방 대기실로</button></div>
+</section>
+</main>
+<footer>VARIOUS GAMES · 친구들과 함께 만드는 작은 게임 모음</footer>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+const SUPABASE_URL = 'https://jjjyskptvrvxdvezwylu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_jCHRnmns9HBnu2U9FlEKIg_eCrKVmt9';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const GAMES = [
+ {id:'fake_out',name:'FAKE OUT',icon:'🎭',desc:'거짓말과 예측으로 겨루는 턴제 심리전',players:'2~4명',status:'PLAY FIRST'},
+ {id:'coming_1',name:'새 게임 슬롯 01',icon:'✦',desc:'새로운 게임을 여기에 추가할 수 있어요.',players:'추후 공개',disabled:true},
+ {id:'coming_2',name:'새 게임 슬롯 02',icon:'◈',desc:'게임 종류가 늘어나도 로비 구조는 그대로.',players:'추후 공개',disabled:true},
+ {id:'coming_3',name:'새 게임 슬롯 03',icon:'⬡',desc:'게임 목록은 GAMES 배열에 추가하면 됩니다.',players:'추후 공개',disabled:true}
+];
+const $ = id => document.getElementById(id);
+let selectedGame = 'fake_out';
+let channel = null, room = null, isHost = false, players = [], roomState = null;
+const player = (()=>{try{const old=JSON.parse(localStorage.getItem('vg_player')||'null');if(old?.id&&old?.name)return old;}catch{}const fresh={id:crypto.randomUUID(),name:'플레이어'};localStorage.setItem('vg_player',JSON.stringify(fresh));return fresh;})();
+$('nickname').value = player.name==='플레이어'?'':player.name;
+function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.add('hidden'),2600);}
+function show(which){['home','room','game'].forEach(x=>$(x).classList.toggle('hidden',x!==which));}
+function renderGames(){$('games').innerHTML='';GAMES.forEach(g=>{const b=document.createElement('button');b.className='game'+(g.id===selectedGame?' selected':'');b.disabled=!!g.disabled;b.innerHTML='<span class="icon">'+g.icon+'</span><span class="tag">'+(g.status||'COMING SOON')+'</span><strong>'+g.name+'</strong><small>'+g.desc+'<br>'+g.players+'</small>';b.onclick=()=>{selectedGame=g.id;renderGames();};$('games').append(b);});}
+function cleanName(){const n=$('nickname').value.trim().slice(0,12);if(!n){toast('닉네임을 입력해 주세요.');return null;}player.name=n;localStorage.setItem('vg_player',JSON.stringify(player));return n;}
+function code6(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;}
+function gameById(id){return GAMES.find(g=>g.id===id)||GAMES[0];}
+function drawPlayers(){const list=$('playerList');list.innerHTML='';players.forEach((p,i)=>{const el=document.createElement('div');el.className='player';el.innerHTML='<div class="avatar">'+String.fromCharCode(65+i)+'</div><div><strong></strong><small></small></div>';el.querySelector('strong').textContent=p.name+(p.id===room?.hostId?' · 방장':'');el.querySelector('small').textContent=p.id===player.id?'나':'참가자';list.append(el);});$('playerCount').textContent=players.length+'/4';$('startBtn').disabled=!isHost||players.length<2||roomState?.status==='playing';$('startBtn').textContent=roomState?.status==='playing'?'게임 진행 중':(isHost?'게임 시작':'방장이 시작할 때까지 대기');$('roomHint').textContent=players.length<2?'친구가 참가하면 게임을 시작할 수 있어요.':(isHost?'준비가 끝났다면 게임을 시작하세요.':'방장이 게임을 시작할 때까지 기다려 주세요.');}
+function drawGamePlayers(){const list=$('gamePlayers');list.innerHTML='';players.forEach((p,i)=>{const el=document.createElement('div');el.className='player';el.innerHTML='<div class="avatar">'+String.fromCharCode(65+i)+'</div><div><strong></strong><small>점수 0</small></div>';el.querySelector('strong').textContent=p.name;list.append(el);});}
+async function broadcast(event,payload){if(channel)await channel.send({type:'broadcast',event,payload});}
+async function publishRoom(){if(!isHost||!channel||!room)return;roomState={...roomState,room,players,status:roomState?.status||'waiting'};await broadcast('room_state',roomState);}
+function syncPresence(){if(!channel)return;const raw=channel.presenceState();const found=[];Object.values(raw).forEach(arr=>arr.forEach(meta=>{if(meta?.id&&!found.some(p=>p.id===meta.id))found.push(meta);}));found.sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));players=found.slice(0,4);if(players.length&&room&&!room.hostId){room.hostId=players[0].id;isHost=room.hostId===player.id;}if(isHost)publishRoom();drawPlayers();if(!$('game').classList.contains('hidden'))drawGamePlayers();}
+async function connectRoom(code,gameId,create=false){
+ const name=cleanName();if(!name)return;
+ if(channel){await supabase.removeChannel(channel);channel=null;}
+ const candidate={code,gameId,hostId:create?player.id:null,createdAt:Date.now(),status:'waiting'};
+ const ch=supabase.channel('vg-room-'+code,{config:{presence:{key:player.id},broadcast:{ack:true}}});
+ ch.on('presence',{event:'sync'},()=>syncPresence());
+ ch.on('broadcast',{event:'room_state'},({payload})=>{if(payload?.room?.code===code){room=payload.room;roomState=payload;isHost=room.hostId===player.id;players=payload.players||players;$('roomGameLabel').textContent=gameById(room.gameId).name+' · 최대 4명';$('roomGameInfo').innerHTML='<strong>'+gameById(room.gameId).name+'</strong><br>'+gameById(room.gameId).desc;drawPlayers();}});
+ ch.on('broadcast',{event:'request_state'},async()=>{if(isHost)await publishRoom();});
+ ch.on('broadcast',{event:'start_game'},({payload})=>{if(payload?.by===room?.hostId){roomState={...roomState,status:'playing'};showGame();}});
+ ch.subscribe(async status=>{if(status!=='SUBSCRIBED')return;
+   if(create){room=candidate;isHost=true;roomState={room,players:[],status:'waiting'};await ch.track({id:player.id,name,joinedAt:Date.now()});setTimeout(()=>{syncPresence();publishRoom();},450);showRoom();}
+   else {await new Promise(r=>setTimeout(r,650));const state=ch.presenceState();const existing=Object.values(state).flat().filter(x=>x?.id&&x.id!==player.id);if(!existing.length){toast('해당 방을 찾을 수 없어요. 방 코드와 방장 접속을 확인해 주세요.');await supabase.removeChannel(ch);channel=null;return;}
+     const host=existing[0];room={...candidate,hostId:host.id};isHost=false;await ch.track({id:player.id,name,joinedAt:Date.now()});await ch.send({type:'broadcast',event:'request_state',payload:{from:player.id}});setTimeout(()=>{if(!roomState){toast('방 정보를 받지 못했어요. 다시 참가해 주세요.');}},2500);showRoom();}
+ });
+ channel=ch;
+}
+function showRoom(){show('room');$('roomCodeText').textContent=room.code;$('roomGameLabel').textContent=gameById(room.gameId).name+' · 최대 4명';$('roomGameInfo').innerHTML='<strong>'+gameById(room.gameId).name+'</strong><br>'+gameById(room.gameId).desc;drawPlayers();}
+function showGame(){show('game');$('gameTitle').textContent=gameById(room.gameId).name;drawGamePlayers();}
+$('createBtn').onclick=async()=>{if(selectedGame!=='fake_out'){toast('아직 준비 중인 게임이에요.');return;}await connectRoom(code6(),selectedGame,true);};
+$('joinBtn').onclick=async()=>{const code=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){toast('6자리 방 코드를 입력해 주세요.');return;}await connectRoom(code,'fake_out',false);};
+$('joinCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));
+$('copyCodeBtn').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);toast('방 코드를 복사했어요.');}catch{toast('코드: '+room.code);}};
+$('startBtn').onclick=async()=>{if(!isHost||players.length<2)return;roomState={...roomState,status:'playing'};await broadcast('start_game',{by:player.id});showGame();};
+$('leaveBtn').onclick=async()=>{if(channel){await supabase.removeChannel(channel);channel=null;}room=null;roomState=null;players=[];isHost=false;show('home');};
+$('backRoomBtn').onclick=()=>show('room');
+renderGames();
+$('connection').textContent='온라인 로비 준비됨';
+window.addEventListener('beforeunload',()=>{if(channel)supabase.removeChannel(channel);});
+</script>
+</body>
+</html>
