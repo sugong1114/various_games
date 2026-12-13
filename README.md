@@ -7,8 +7,10 @@ A browser-based 3D multiplayer game hub built for GitHub Pages.
 - Shared 3D lobby: players can walk around and see other connected players.
 - Three physical game stations in the lobby. Walk close to one and press **E** to open its game/room menu.
 - Room creation and joining by six-character code, with a 2–4 player waiting room.
-- Desktop controls: WASD / arrow keys to move, drag the mouse to rotate the camera, E to use a nearby station.
-- Mobile controls: on-screen movement joystick; drag the scene to rotate the camera.
+- Camera: first-person view. W moves forward relative to the camera, S backward, A/D strafe; drag the mouse to look around.
+- Desktop controls: WASD / arrow keys to move, E to enter a nearby game station. The station opens as a separate enclosed square room; use the right-side **나가기** button to return to the lobby.
+- Mobile controls: on-screen movement joystick; drag the scene to look around.
+- Solo map tour: choose a game in a station and press **혼자 맵 구경** to explore its map without creating a room.
 - Three.js renders the low-poly 3D environments. Supabase Realtime Presence tracks who is in the lobby; Broadcast synchronizes player movement and room/game events.
 
 ## Game spaces
