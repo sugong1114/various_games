@@ -20,7 +20,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:14px;ma
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e9eaff;color:#17152b;padding:12px 18px;border-radius:12px;font-weight:700;font-size:13px;box-shadow:0 10px 40px #0007;z-index:10;max-width:calc(100% - 30px)}
 footer{margin-top:28px;text-align:center;color:#65718a;font-size:11px;letter-spacing:.04em}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding-top:22px}.panel{padding:18px}.games{grid-template-columns:1fr 1fr}.formrow{flex-direction:column}.btn{width:100%}}
-@media(max-width:420px){.games,.players{grid-template-columns:1fr}.hero h1{font-size:39px}}
+.localSetup{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#111725}.localNames{display:grid;grid-template-columns:1fr 1fr;gap:10px}.localNames label{font-size:12px;color:var(--muted)}.localNames input{margin-top:6px}.localTurn{margin:18px 0;padding:22px;border-radius:16px;background:#111725;border:1px solid var(--line);text-align:center}.localTurn strong{display:block;font-size:clamp(25px,6vw,38px);margin:10px 0;color:var(--accent2)}.localActions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}@media(max-width:420px){.localNames{grid-template-columns:1fr}}@media(max-width:420px){.games,.players{grid-template-columns:1fr}.hero h1{font-size:39px}}
 </style>
 </head>
 <body>
@@ -41,6 +41,15 @@ footer{margin-top:28px;text-align:center;color:#65718a;font-size:11px;letter-spa
 <div class="games" id="games"></div>
 <div class="formrow"><input id="nickname" class="field" maxlength="20" placeholder="게스트 닉네임"><button class="btn" id="createBtn">선택한 게임으로 방 만들기</button></div>
 <p class="note">방은 최대 4명까지 참여할 수 있어요. 방 코드를 친구에게 공유하세요.</p>
+<div class="localSetup">
+<h3 style="margin:0 0 6px">한 기기에서 2인 플레이</h3>
+<p class="note" style="margin:0 0 12px">한 기기를 번갈아 사용해 두 명이 함께 플레이합니다. 온라인 방은 만들지 않아요.</p>
+<div class="localNames">
+<label>플레이어 1<input id="localName1" class="field" maxlength="16" value="플레이어 1"></label>
+<label>플레이어 2<input id="localName2" class="field" maxlength="16" value="플레이어 2"></label>
+</div>
+<div class="formrow"><button class="btn" id="localStartBtn">같은 기기로 시작</button></div>
+</div>
 </section>
 <aside class="panel">
 <h2>방 참가</h2><p class="sub">친구가 만든 방의 코드를 입력하세요.</p>
@@ -64,7 +73,13 @@ footer{margin-top:28px;text-align:center;color:#65718a;font-size:11px;letter-spa
 <main id="game" class="hidden">
 <section class="panel">
 <div class="eyebrow">GAME SELECTED</div><h1 id="gameTitle" style="font-size:34px;margin:10px 0">FAKE OUT</h1>
-<div class="gameinfo"><strong>게임 방 연결 완료!</strong><p id="gameMessage">이 방은 FAKE OUT으로 생성되었습니다. 현재 로비와 실시간 참가자 연결을 먼저 구현했습니다.</p><p>게임 순서는 A → B → C → D 순환으로 설계되어 있습니다. 매치 점수 판정은 세부 규칙을 더 확정한 뒤 연결할 수 있도록 분리해 두었습니다.</p></div>
+<div id="localPlayPanel" class="hidden">
+<div class="pill">같은 기기 · 2인 플레이</div>
+<div class="localTurn"><span id="localTurnLabel">플레이어 1 차례</span><strong id="localCurrentName">플레이어 1</strong><span id="localTurnNumber">1번째 차례</span></div>
+<p class="note" style="text-align:center">차례가 끝나면 기기를 상대에게 넘겨주세요.</p>
+<div class="localActions"><button class="btn" id="localNextBtn">차례 넘기기</button><button class="btn secondary" id="localResetBtn">처음부터</button><button class="btn secondary" id="localExitBtn">메뉴로</button></div>
+</div>
+<div class="gameinfo" id="onlineGameInfo"><strong>게임 방 연결 완료!</strong><p id="gameMessage">이 방은 FAKE OUT으로 생성되었습니다. 현재 로비와 실시간 참가자 연결을 먼저 구현했습니다.</p><p>게임 순서는 A → B → C → D 순환으로 설계되어 있습니다. 매치 점수 판정은 세부 규칙을 더 확정한 뒤 연결할 수 있도록 분리해 두었습니다.</p></div>
 <div class="players" id="gamePlayers"></div>
 <div class="actions"><button class="btn secondary" id="backRoomBtn">방 대기실로</button></div>
 </section>
@@ -87,6 +102,7 @@ const $ = id => document.getElementById(id);
 let selectedGame = 'fake_out';
 let channel = null, room = null, isHost = false, players = [], roomState = null;
 let currentUser = null, currentProfile = null, roomListTimer = null;
+let localPlayers=[], localTurn=0, localTurnCount=1;
 const adjectives=['씩씩한','재빠른','느긋한','호기심 많은','반짝이는','용감한','엉뚱한','상냥한','든든한','졸린','신비로운','재치 있는'];
 const nouns=['토끼','여우','고양이','펭귄','수달','판다','부엉이','고래','햄스터','다람쥐','고슴도치','참새'];
 function randomGuestName(){return adjectives[Math.floor(Math.random()*adjectives.length)]+' '+nouns[Math.floor(Math.random()*nouns.length)];}
@@ -138,7 +154,21 @@ async function connectRoom(code,gameId,create=false){
  channel=ch;
 }
 function showRoom(){show('room');$('roomCodeText').textContent=room.code;$('roomGameLabel').textContent=gameById(room.gameId).name+' · 최대 4명';$('roomGameInfo').innerHTML='<strong>'+gameById(room.gameId).name+'</strong><br>'+gameById(room.gameId).desc;drawPlayers();}
-function showGame(){show('game');$('gameTitle').textContent=gameById(room.gameId).name;drawGamePlayers();}
+function showGame(){$('localPlayPanel').classList.add('hidden');$('onlineGameInfo').classList.remove('hidden');$('gamePlayers').classList.remove('hidden');$('backRoomBtn').classList.remove('hidden');show('game');$('gameTitle').textContent=gameById(room.gameId).name;drawGamePlayers();}
+function renderLocalTurn(){$('localCurrentName').textContent=localPlayers[localTurn];$('localTurnLabel').textContent=localPlayers[localTurn]+' 차례';$('localTurnNumber').textContent=localTurnCount+'번째 차례';}
+function startLocalGame(){
+ const a=$('localName1').value.trim()||'플레이어 1',b=$('localName2').value.trim()||'플레이어 2';
+ if(a===b){toast('두 플레이어의 이름을 다르게 입력해 주세요.');return;}
+ localPlayers=[a,b];localTurn=0;localTurnCount=1;
+ $('gameTitle').textContent='FAKE OUT · 같은 기기 2인';
+ $('localPlayPanel').classList.remove('hidden');$('onlineGameInfo').classList.add('hidden');$('gamePlayers').classList.add('hidden');$('backRoomBtn').classList.add('hidden');
+ show('game');renderLocalTurn();
+}
+$('localStartBtn').onclick=startLocalGame;
+$('localNextBtn').onclick=()=>{localTurn=1-localTurn;localTurnCount++;renderLocalTurn();};
+$('localResetBtn').onclick=()=>{localTurn=0;localTurnCount=1;renderLocalTurn();toast('첫 번째 플레이어 차례로 돌아갔어요.');};
+$('localExitBtn').onclick=()=>{localPlayers=[];$('localPlayPanel').classList.add('hidden');$('onlineGameInfo').classList.remove('hidden');$('gamePlayers').classList.remove('hidden');$('backRoomBtn').classList.remove('hidden');show('home');};
+
 $('createBtn').onclick=async()=>{if(selectedGame!=='fake_out'){toast('아직 준비 중인 게임이에요.');return;}const name=cleanName();if(!name)return;const code=code6();if(!await createRoomRecord(code,selectedGame,name))return;await connectRoom(code,selectedGame,true);};
 $('joinBtn').onclick=async()=>{const code=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){toast('6자리 방 코드를 입력해 주세요.');return;}await connectRoom(code,'fake_out',false);};
 $('joinCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));
