@@ -48,7 +48,7 @@ footer{margin-top:28px;text-align:center;color:#65718a;font-size:11px;letter-spa
 <div class="localSetup">
 <h3 style="margin:0 0 6px">한 기기에서 2~5인 플레이</h3>
 <p class="note" style="margin:0 0 12px">2~5명이 한 기기를 번갈아 사용합니다. 각자 선택할 때 다른 사람은 화면을 보지 않도록 기기를 넘겨주세요.</p>
-<label style="display:block;font-size:12px;color:var(--muted)">플레이 인원<select id="localPlayerCount" class="field" style="margin-top:6px"><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option></select></label>
+<label style="display:block;font-size:12px;color:var(--muted)">플레이 인원<select id="localPlayerCount" class="field" style="margin-top:6px"><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option></select></label><label style="display:block;font-size:12px;color:var(--muted);margin-top:10px">게임 순환 횟수<select id="localCycleLimit" class="field" style="margin-top:6px"><option value="5">5회 순환</option><option value="10">10회 순환</option><option value="15">15회 순환</option></select></label>
 <div class="localNames" id="localNameFields"></div>
 <div class="formrow"><button class="btn" id="localStartBtn">같은 기기로 시작</button></div>
 </div>
@@ -111,7 +111,7 @@ const $ = id => document.getElementById(id);
 let selectedGame = 'fake_out';
 let channel = null, room = null, isHost = false, players = [], roomState = null;
 let currentUser = null, currentProfile = null, roomListTimer = null;
-let localPlayers=[], localTurn=0, localTurnCount=1;
+let localPlayers=[], localTurn=0, localTurnCount=1, localCycle=1, localCycleLimit=5;
 const adjectives=['씩씩한','재빠른','느긋한','호기심 많은','반짝이는','용감한','엉뚱한','상냥한','든든한','졸린','신비로운','재치 있는'];
 const nouns=['토끼','여우','고양이','펭귄','수달','판다','부엉이','고래','햄스터','다람쥐','고슴도치','참새'];
 function randomGuestName(){return adjectives[Math.floor(Math.random()*adjectives.length)]+' '+nouns[Math.floor(Math.random()*nouns.length)];}
@@ -166,11 +166,11 @@ function showRoom(){show('room');$('roomCodeText').textContent=room.code;$('room
 function showGame(){$('localPlayPanel').classList.add('hidden');$('onlineGameInfo').classList.remove('hidden');$('gamePlayers').classList.remove('hidden');$('backRoomBtn').classList.remove('hidden');show('game');$('gameTitle').textContent=gameById(room.gameId).name;drawGamePlayers();}
 
 // FAKE OUT local pass-and-play round flow
-let foRound=1,foPhase='idle',foNonTurn=[],foIndex=0,foCurrentActor=0,foSelected=null,foDraft={},foChoices={},foPredictions={},foScores={},foResults=[],foSpecial=null,foShielded=null,foPeeked=null;
+let foRound=1,foPhase='idle',foNonTurn=[],foIndex=0,foCurrentActor=0,foSelected=null,foDraft={},foChoices={},foPredictions={},foScores={},foResults=[],foSpecial=null,foPeeked=null;
 const FO_CARDS=['FAKE!!','ATTACK!!','DEFEND!!'];
 function foIcon(card){return card==='ATTACK!!'?'🗡️':card==='DEFEND!!'?'🛡️':'🃏';}
 function foLabel(card){return foIcon(card)+' '+card;}
-function foStartRound(){foNonTurn=localPlayers.map((_,i)=>i).filter(i=>i!==localTurn);foIndex=0;foChoices={};foPredictions={};foDraft={};foResults=[];foSpecial=null;foShielded=null;foPeeked=null;foPhase='other_card';foBeginActor();}
+function foStartRound(){foNonTurn=localPlayers.map((_,i)=>i).filter(i=>i!==localTurn);foIndex=0;foChoices={};foPredictions={};foDraft={};foResults=[];foSpecial=null;foPeeked=null;foPhase='other_card';foBeginActor();}
 function foBeginActor(){foSelected=null;$('foConfirm').disabled=true;$('foContinue').classList.add('hidden');$('foResults').innerHTML='';$('foScore').textContent='';$('foOptions').innerHTML='';$('foHandoff').textContent='';
  if(foPhase==='other_card'||foPhase==='other_message'){foCurrentActor=foNonTurn[foIndex];$('foStep').textContent='ROUND '+foRound+' · 비턴 플레이어 선택';$('foTitle').textContent=localPlayers[foCurrentActor]+'의 선택';$('foPrompt').textContent=foPhase==='other_card'?'일반 카드를 선택하세요':'메시지 카드를 선택하세요';foShowOptions(foPhase==='other_card'?FO_CARDS:['나는 ATTACK!!을 선택했어.','나는 DEFEND!!를 선택했어.']);}
  else if(foPhase==='turn_card'){foCurrentActor=localTurn;$('foStep').textContent='ROUND '+foRound+' · 턴 플레이어 선택';$('foTitle').textContent=localPlayers[localTurn]+'의 선택';$('foPrompt').textContent='일반 카드 하나를 선택하세요. 이 선택은 모든 비턴 플레이어에게 공통으로 적용됩니다.';foShowOptions(['ATTACK!!','DEFEND!!']);}
@@ -179,19 +179,42 @@ function foBeginActor(){foSelected=null;$('foConfirm').disabled=true;$('foContin
  else if(foPhase==='reveal'){foReveal();}
 }
 function foShowOptions(options){options.forEach(v=>{const b=document.createElement('button');b.className='fo-option';const icon=document.createElement('span');icon.className='fo-emoji';icon.textContent=foIcon(v);const label=document.createElement('span');label.textContent=v;b.append(icon,label);b.onclick=()=>{foSelected=v;[...$('foOptions').children].forEach(x=>x.classList.toggle('chosen',x===b));$('foConfirm').disabled=false;};$('foOptions').append(b);});}
-function foConfirmChoice(){if(foPhase==='special'){if(!foSelected)return;if(foSpecial==='magnifier'){foPeeked=Number(foSelected);$('foHandoff').textContent='🔎 돋보기: '+localPlayers[foPeeked]+'의 실제 선택은 '+foLabel(foChoices[foPeeked].card)+' 입니다.';}else if(foSpecial==='shield'){foShielded=Number(foSelected);$('foHandoff').textContent='🛡️ '+localPlayers[foShielded]+'을(를) 이번 턴 효과에서 보호합니다.';}else if(foSpecial==='switch'){foDraft[localTurn].card=foDraft[localTurn].card==='ATTACK!!'?'DEFEND!!':'ATTACK!!';$('foHandoff').textContent='🔄 공통 카드가 '+foLabel(foDraft[localTurn].card)+'(으)로 바뀌었습니다.';}$('foOptions').innerHTML='';$('foConfirm').disabled=true;$('foContinue').classList.remove('hidden');$('foContinue').textContent='예측 시작';$('foContinue').onclick=foContinuePredictions;foSelected=null;return;}if(!foSelected)return;if(foPhase==='other_card'){foDraft[foCurrentActor]={card:foSelected};foPhase='other_message';foBeginActor();return;}if(foPhase==='other_message'){foDraft[foCurrentActor].message=foSelected;foChoices[foCurrentActor]=foDraft[foCurrentActor];foIndex++;if(foIndex<foNonTurn.length){foPhase='other_card';foBeginActor();}else{foPhase='turn_card';foBeginActor();}return;}if(foPhase==='turn_card'){foDraft[localTurn]={card:foSelected};foSpecial=['magnifier','shield','switch'][Math.floor(Math.random()*3)];foPhase='special';foBeginActor();return;}if(foPhase==='prediction'){foPredictions[foNonTurn[foIndex]]=foSelected;foIndex++;if(foIndex<foNonTurn.length){foPhase='prediction';foBeginActor();}else{foPhase='reveal';foBeginActor();}}}
-function foShowSpecial(){const names={magnifier:'🔎 돋보기',shield:'🛡️ 방패',switch:'🔄 카드 교체'};$('foStep').textContent='ROUND '+foRound+' · 특수 카드';$('foTitle').textContent=localPlayers[localTurn]+'에게 특수 카드 지급!';$('foPrompt').textContent=names[foSpecial]+' — '+(foSpecial==='magnifier'?'상대 한 명의 일반 카드 확인':foSpecial==='shield'?'상대 한 명을 이번 턴의 공통 카드 효과에서 보호':'공통 일반 카드를 ATTACK ↔ DEFEND로 변경');$('foOptions').innerHTML='';if(foSpecial==='magnifier'||foSpecial==='shield'){foNonTurn.forEach(i=>{const b=document.createElement('button');b.className='fo-option';b.textContent='👤 '+localPlayers[i];b.onclick=()=>{foSelected=String(i);[...$('foOptions').children].forEach(x=>x.classList.toggle('chosen',x===b));$('foConfirm').disabled=false;};$('foOptions').append(b);});}else{$('foConfirm').disabled=false;foSelected='switch';}$('foHandoff').textContent='이번 라운드에 한 번만 사용할 수 있어요.';$('foContinue').classList.remove('hidden');$('foContinue').textContent='특수 카드 사용 안 함';$('foContinue').onclick=()=>{foContinuePredictions();};}
+function foConfirmChoice(){if(foPhase==='special'){if(!foSelected)return;if(foSpecial==='magnifier'){foPeeked=Number(foSelected);$('foHandoff').textContent='🔎 돋보기: '+localPlayers[foPeeked]+'의 실제 선택은 '+foLabel(foChoices[foPeeked].card)+' 입니다.';}$('foOptions').innerHTML='';$('foConfirm').disabled=true;$('foContinue').classList.remove('hidden');$('foContinue').textContent='예측 시작';$('foContinue').onclick=foContinuePredictions;foSelected=null;return;}if(!foSelected)return;if(foPhase==='other_card'){foDraft[foCurrentActor]={card:foSelected};foPhase='other_message';foBeginActor();return;}if(foPhase==='other_message'){foDraft[foCurrentActor].message=foSelected;foChoices[foCurrentActor]=foDraft[foCurrentActor];foIndex++;if(foIndex<foNonTurn.length){foPhase='other_card';foBeginActor();}else{foPhase='turn_card';foBeginActor();}return;}if(foPhase==='turn_card'){foDraft[localTurn]={card:foSelected};foSpecial='magnifier';foPhase='special';foBeginActor();return;}if(foPhase==='prediction'){foPredictions[foNonTurn[foIndex]]=foSelected;foIndex++;if(foIndex<foNonTurn.length){foPhase='prediction';foBeginActor();}else{foPhase='reveal';foBeginActor();}}}
+function foShowSpecial(){
+ $('foStep').textContent='ROUND '+foRound+' · 턴 플레이어 전용 특수 카드';
+ $('foTitle').textContent=localPlayers[localTurn]+'에게 특수 카드 지급!';
+ $('foPrompt').textContent='🔎 돋보기 — 상대 한 명의 실제 일반 카드 확인';
+ $('foOptions').innerHTML='';
+ foNonTurn.forEach(i=>{const b=document.createElement('button');b.className='fo-option';b.textContent='👤 '+localPlayers[i];b.onclick=()=>{foSelected=String(i);[...$('foOptions').children].forEach(x=>x.classList.toggle('chosen',x===b));$('foConfirm').disabled=false;};$('foOptions').append(b);});
+ $('foConfirm').disabled=true;
+ $('foHandoff').textContent='특수 카드는 현재 턴 플레이어만 받으며, 사용하지 않아도 턴이 끝나면 사라집니다.';
+ $('foContinue').classList.remove('hidden');$('foContinue').textContent='사용하지 않고 넘기기';$('foContinue').onclick=foContinuePredictions;
+}
 function foContinuePredictions(){ $('foContinue').classList.add('hidden');$('foConfirm').disabled=true;foIndex=0;foPhase='prediction';foBeginActor();}
-function foReveal(){const turnCard=foDraft[localTurn].card;let correct=0;const box=$('foResults');box.innerHTML='';const headline=document.createElement('div');headline.className='fo-logrow';headline.textContent=localPlayers[localTurn]+' · 전체 공통 카드: '+foLabel(turnCard);box.append(headline);foNonTurn.forEach(i=>{const c=foChoices[i],guess=foPredictions[i],ok=guess===c.card;if(ok)correct++;const row=document.createElement('div');row.className='fo-logrow';const line=document.createElement('div');line.textContent=localPlayers[i]+' · 실제 '+foLabel(c.card)+' / 메시지: '+c.message+' / 예측: '+foLabel(guess)+(ok?' ✓':' ✕');const battle=document.createElement('div');battle.className='fo-battle';const icon=document.createElement('span');icon.className='fo-emoji '+(c.card==='ATTACK!!'?'fo-sword':c.card==='DEFEND!!'?'fo-shield':'fo-joker');icon.textContent=foIcon(c.card);const caption=document.createElement('span');caption.textContent=c.card==='ATTACK!!'?'칼 휘두르기!':c.card==='DEFEND!!'?'방패로 막기!':'조커 페이크!';battle.append(icon,caption);row.append(line,battle);if(foShielded===i){const protectedNote=document.createElement('div');protectedNote.textContent='🛡️ 특수 카드로 보호됨';protectedNote.style.color='var(--accent2)';row.append(protectedNote);}box.append(row);});let allFake=foNonTurn.every(i=>foChoices[i].card==='FAKE!!');foScores[localTurn]=(foScores[localTurn]||0)+correct+(allFake?3:0);$('foStep').textContent='ROUND '+foRound+' · 결과 공개';$('foTitle').textContent='선택 결과';$('foPrompt').textContent='예측 성공 '+correct+'명'+(allFake?' · 전원 FAKE 보너스 +3':'');$('foScore').textContent=localPlayers[localTurn]+' 누적 예측 점수: '+foScores[localTurn];$('foOptions').innerHTML='';$('foConfirm').classList.add('hidden');$('foContinue').classList.remove('hidden');$('foContinue').textContent='다음 턴';$('foContinue').onclick=foNextRound;$('foHandoff').textContent='결과를 확인한 뒤 다음 플레이어에게 기기를 넘기세요.';}
-function foNextRound(){foRound++;localTurn=(localTurn+1)%localPlayers.length;localTurnCount++;renderLocalTurn();$('foConfirm').classList.remove('hidden');$('foContinue').classList.add('hidden');foStartRound();}
+function foReveal(){const turnCard=foDraft[localTurn].card;let correct=0;const box=$('foResults');box.innerHTML='';const headline=document.createElement('div');headline.className='fo-logrow';headline.textContent=localPlayers[localTurn]+' · 전체 공통 카드: '+foLabel(turnCard);box.append(headline);foNonTurn.forEach(i=>{const c=foChoices[i],guess=foPredictions[i],ok=guess===c.card;if(ok)correct++;const row=document.createElement('div');row.className='fo-logrow';const line=document.createElement('div');line.textContent=localPlayers[i]+' · 실제 '+foLabel(c.card)+' / 메시지: '+c.message+' / 예측: '+foLabel(guess)+(ok?' ✓':' ✕');const battle=document.createElement('div');battle.className='fo-battle';const icon=document.createElement('span');icon.className='fo-emoji '+(c.card==='ATTACK!!'?'fo-sword':c.card==='DEFEND!!'?'fo-shield':'fo-joker');icon.textContent=foIcon(c.card);const caption=document.createElement('span');caption.textContent=c.card==='ATTACK!!'?'칼 휘두르기!':c.card==='DEFEND!!'?'방패로 막기!':'조커 페이크!';battle.append(icon,caption);row.append(line,battle);box.append(row);});let allFake=foNonTurn.every(i=>foChoices[i].card==='FAKE!!');foScores[localTurn]=(foScores[localTurn]||0)+correct+(allFake?3:0);$('foStep').textContent='ROUND '+foRound+' · 결과 공개';$('foTitle').textContent='선택 결과';$('foPrompt').textContent='예측 성공 '+correct+'명'+(allFake?' · 전원 FAKE 보너스 +3':'');$('foScore').textContent=localPlayers[localTurn]+' 누적 예측 점수: '+foScores[localTurn];$('foOptions').innerHTML='';$('foConfirm').classList.add('hidden');$('foContinue').classList.remove('hidden');$('foContinue').textContent='다음 턴';$('foContinue').onclick=foNextRound;$('foHandoff').textContent='결과를 확인한 뒤 다음 플레이어에게 기기를 넘기세요.';}
+function foNextRound(){
+ if(localTurn===localPlayers.length-1){if(localCycle>=localCycleLimit){foShowFinalResults();return;}localCycle++;}
+ localTurn=(localTurn+1)%localPlayers.length;localTurnCount++;foRound++;renderLocalTurn();
+ $('foConfirm').classList.remove('hidden');$('foContinue').classList.add('hidden');foStartRound();
+}
+function foShowFinalResults(){
+ foPhase='finished';$('foStep').textContent='GAME OVER · '+localCycleLimit+'회 순환 완료';
+ $('foTitle').textContent='최종 점수';$('foPrompt').textContent='모든 플레이어의 차례가 끝났습니다.';
+ $('foOptions').innerHTML='';$('foResults').innerHTML='';
+ const ranked=localPlayers.map((name,i)=>({name,score:foScores[i]||0})).sort((x,y)=>y.score-x.score);
+ ranked.forEach((p,i)=>{const row=document.createElement('div');row.className='fo-logrow';row.textContent=(i+1)+'위 · '+p.name+' — '+p.score+'점';$('foResults').append(row);});
+ $('foScore').textContent=ranked.length>1&&ranked[0].score===ranked[1].score?'공동 선두!':'우승: '+ranked[0].name;
+ $('foConfirm').classList.add('hidden');$('foContinue').classList.add('hidden');
+ $('foHandoff').textContent='게임이 종료되었습니다. 처음부터 버튼으로 다시 시작할 수 있어요.';
+}
 
-function renderLocalTurn(){$('localCurrentName').textContent=localPlayers[localTurn];$('localTurnLabel').textContent=localPlayers[localTurn]+' 차례';$('localTurnNumber').textContent=localTurnCount+'번째 차례';}
+function renderLocalTurn(){$('localCurrentName').textContent=localPlayers[localTurn];$('localTurnLabel').textContent=localPlayers[localTurn]+' 차례';$('localTurnNumber').textContent=localCycle+' / '+localCycleLimit+'회 순환 · '+localTurnCount+'번째 플레이어 차례';}
 function renderLocalNameFields(){const count=Number($('localPlayerCount').value);const box=$('localNameFields');const old=[...box.querySelectorAll('input')].map(x=>x.value);box.innerHTML='';for(let i=0;i<count;i++){const label=document.createElement('label');label.textContent='플레이어 '+(i+1);const input=document.createElement('input');input.className='field';input.maxLength=16;input.value=old[i]||'플레이어 '+(i+1);input.dataset.playerName='1';input.style.marginTop='6px';label.append(input);box.append(label);}}
 $('localPlayerCount').onchange=renderLocalNameFields;renderLocalNameFields();
 function startLocalGame(){
  const names=[...$('localNameFields').querySelectorAll('input')].map((x,i)=>x.value.trim()||'플레이어 '+(i+1));
  if(new Set(names).size!==names.length){toast('플레이어 이름은 서로 다르게 입력해 주세요.');return;}
- localPlayers=names;localTurn=0;localTurnCount=1;foRound=1;foScores={};
+ localPlayers=names;localTurn=0;localTurnCount=1;localCycle=1;localCycleLimit=Number($('localCycleLimit').value);foRound=1;foScores={};
  $('gameTitle').textContent='FAKE OUT · 같은 기기 2인';
  $('localPlayPanel').classList.remove('hidden');$('onlineGameInfo').classList.add('hidden');$('gamePlayers').classList.add('hidden');$('backRoomBtn').classList.add('hidden');
  show('game');renderLocalTurn();foStartRound();
@@ -199,7 +222,7 @@ function startLocalGame(){
 $('localStartBtn').onclick=startLocalGame;
 $('localNextBtn').onclick=()=>{localTurn=1-localTurn;localTurnCount++;renderLocalTurn();foStartRound();};
 $('foConfirm').onclick=foConfirmChoice;$('foContinue').onclick=foNextRound;
-$('localResetBtn').onclick=()=>{localTurn=0;localTurnCount=1;foRound=1;foScores={};renderLocalTurn();$('foConfirm').classList.remove('hidden');foStartRound();toast('첫 번째 플레이어 차례로 돌아갔어요.');};
+$('localResetBtn').onclick=()=>{localTurn=0;localTurnCount=1;localCycle=1;foRound=1;foScores={};renderLocalTurn();$('foConfirm').classList.remove('hidden');foStartRound();toast('첫 번째 플레이어 차례로 돌아갔어요.');};
 $('localExitBtn').onclick=()=>{localPlayers=[];$('foConfirm').classList.remove('hidden');$('foContinue').classList.add('hidden');$('foOptions').innerHTML='';$('foResults').innerHTML='';$('localPlayPanel').classList.add('hidden');$('onlineGameInfo').classList.remove('hidden');$('gamePlayers').classList.remove('hidden');$('backRoomBtn').classList.remove('hidden');show('home');};
 
 $('createBtn').onclick=async()=>{if(selectedGame!=='fake_out'){toast('아직 준비 중인 게임이에요.');return;}const name=cleanName();if(!name)return;const code=code6();if(!await createRoomRecord(code,selectedGame,name))return;await connectRoom(code,selectedGame,true);};
