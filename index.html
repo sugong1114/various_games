@@ -87,6 +87,7 @@ let skinColor=localStorage.getItem('vg_skin')||skinColors[0];
 const player={id:localStorage.getItem('vg_id')||crypto.randomUUID(),name:localStorage.getItem('vg_name')||'',hair:hairColor,skin:skinColor};
 localStorage.setItem('vg_id',player.id);
 let lobbyChannel=null,roomChannel=null,room=null,isHost=false,roomPlayers=[],gameState=null,roundPrivateActions={},onlinePlayers=[];
+let lobbyConnected=false,lobbyRetryTimer=null,lobbyRetryDelay=1500;
 let toastTimer=null;
 function toast(message){const t=$('toast');t.textContent=message;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),2600);}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));}
@@ -98,11 +99,37 @@ swatches('skinSwatches',skinColors,skinColor,color=>{skinColor=color;});
 $('nickname').addEventListener('input',updatePreview);
 function renderOnlinePlayers(){const root=$('onlinePlayers');$('onlineCount').textContent=onlinePlayers.length;root.innerHTML='';if(!onlinePlayers.length){root.innerHTML='<span class="muted small">현재 온라인 플레이어가 없습니다.</span>';return;}onlinePlayers.slice(0,24).forEach(p=>{const s=document.createElement('span');s.className='personTag'+(p.id===player.id?' me':'');s.textContent=(p.id===player.id?'● ':'')+p.name;root.append(s);});}
 async function connectLobby(){
- if(lobbyChannel)return;
- lobbyChannel=supabase.channel('vg-public-lobby',{config:{presence:{key:player.id}}});
- lobbyChannel.on('presence',{event:'sync'},()=>{onlinePlayers=Object.values(lobbyChannel.presenceState()).flat().sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));renderOnlinePlayers();});
- lobbyChannel.subscribe(async status=>{if(status==='SUBSCRIBED'){ $('connection').textContent='● 온라인';await lobbyChannel.track({id:player.id,name:player.name,hair:player.hair,skin:player.skin,joinedAt:Date.now()});}});
+ if(lobbyChannel||!player.name)return;
+ $('connection').textContent='● 연결 중';
+ const channel=supabase.channel('vg-public-lobby',{config:{presence:{key:player.id}}});
+ lobbyChannel=channel;
+ channel.on('presence',{event:'sync'},()=>{if(lobbyChannel!==channel)return;onlinePlayers=Object.values(channel.presenceState()).flat().sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));renderOnlinePlayers();});
+ channel.subscribe(async(status,err)=>{
+  if(lobbyChannel!==channel)return;
+  if(status==='SUBSCRIBED'){
+   lobbyConnected=true;lobbyRetryDelay=1500;$('connection').textContent='● 온라인';
+   try{await channel.track({id:player.id,name:player.name,hair:player.hair,skin:player.skin,joinedAt:Date.now()});}
+   catch(trackError){console.error('Lobby presence tracking failed:',trackError);}
+   return;
+  }
+  if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+   console.error('Lobby connection status:',status,err||'');
+   lobbyConnected=false;onlinePlayers=[];renderOnlinePlayers();$('connection').textContent='● 오프라인';
+   lobbyChannel=null;
+   try{await supabase.removeChannel(channel);}catch(removeError){console.warn('Lobby channel cleanup failed:',removeError);}
+   clearTimeout(lobbyRetryTimer);
+   const wait=lobbyRetryDelay;lobbyRetryDelay=Math.min(lobbyRetryDelay*2,15000);
+   lobbyRetryTimer=setTimeout(()=>{if(player.name&&document.visibilityState!=='hidden')connectLobby();},wait);
+  }
+ });
 }
+window.addEventListener('offline',()=>{lobbyConnected=false;$('connection').textContent='● 오프라인';onlinePlayers=[];renderOnlinePlayers();});
+window.addEventListener('online',()=>{
+ if(!player.name)return;
+ const oldChannel=lobbyChannel;lobbyChannel=null;lobbyConnected=false;
+ if(oldChannel)supabase.removeChannel(oldChannel).finally(()=>connectLobby());else connectLobby();
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&player.name&&!lobbyChannel)connectLobby();});
 function enterHome(){player.name=$('nickname').value.trim().slice(0,12)||player.name;if(!player.name){toast('닉네임을 입력해 주세요.');return;}player.hair=hairColor;player.skin=skinColor;localStorage.setItem('vg_name',player.name);localStorage.setItem('vg_hair',hairColor);localStorage.setItem('vg_skin',skinColor);$('welcomeName').textContent=player.name;updatePreview();showPage('homePage');connectLobby();}
 $('enterWorld').onclick=enterHome;
 function makeCode(){return Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');}
@@ -149,7 +176,7 @@ $('createRoom').onclick=()=>enterRoom(makeCode(),true);
 $('joinRoom').onclick=()=>{const code=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){toast('6자리 방 코드를 입력하세요.');return;}enterRoom(code,false);};
 $('joinCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6));
 $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(room?.code||'');toast('방 코드를 복사했습니다.');}catch{toast('방 코드: '+(room?.code||''));}};
-function cleanupRoom(showHome=true){const ch=roomChannel;roomChannel=null;room=null;isHost=false;roomPlayers=[];gameState=null;roundPrivateActions={};if(ch)supabase.removeChannel(ch);$('connection').textContent=lobbyChannel?'● 온라인':'● 오프라인';if(showHome)showPage('homePage');}
+function cleanupRoom(showHome=true){const ch=roomChannel;roomChannel=null;room=null;isHost=false;roomPlayers=[];gameState=null;roundPrivateActions={};if(ch)supabase.removeChannel(ch);$('connection').textContent=lobbyConnected?'● 온라인':'● 오프라인';if(showHome)showPage('homePage');}
 $('leaveRoom').onclick=async()=>{if(isHost&&roomChannel)await roomChannel.send({type:'broadcast',event:'room_closed',payload:{}});cleanupRoom(true);toast('방에서 나왔습니다.');};
 $('returnLobby').onclick=async()=>{if(isHost&&roomChannel)await roomChannel.send({type:'broadcast',event:'room_closed',payload:{}});cleanupRoom(true);toast('게임 방에서 나왔습니다.');};
 function newGameState(){
