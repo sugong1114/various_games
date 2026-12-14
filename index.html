@@ -15,7 +15,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:14px;ma
 .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game{position:relative;text-align:left;min-height:142px;padding:16px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);color:var(--text);transition:.18s}.game:hover{transform:translateY(-2px);border-color:#6d65b6}.game.selected{border:1px solid var(--accent);background:linear-gradient(145deg,#322e59,#20283b);box-shadow:0 0 0 2px #8b7cff20}.game:disabled{opacity:.48;cursor:not-allowed;transform:none}.game .icon{font-size:27px}.game strong{display:block;font-size:16px;margin:10px 0 4px}.game small{color:var(--muted);font-size:12px}.tag{position:absolute;right:12px;top:12px;font-size:10px;color:var(--accent2);border:1px solid #51d6bd55;padding:4px 7px;border-radius:99px}
 .formrow{display:flex;gap:9px;margin-top:14px}.field{width:100%;min-width:0;background:#0f1420;border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--text);outline:none}.field:focus{border-color:var(--accent)}.btn{background:var(--accent);color:white;border-radius:12px;padding:13px 17px;font-weight:800;white-space:nowrap}.btn:hover{filter:brightness(1.1)}.btn.secondary{background:#2a3347;color:#e9edfa;border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}
 .joinbox{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}.joinbox h3{font-size:14px;margin:0 0 10px}.codeinput{text-transform:uppercase;letter-spacing:.16em;font-weight:800}
-.note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:14px}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:14px}.accountPanel{margin-bottom:18px}.accountTop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.authGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.authGrid label{display:block;font-size:12px;color:var(--muted);margin:8px 0}.authGrid input{margin-top:5px}.roomRows{display:grid;gap:9px;margin-top:12px}.roomRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;background:#111725;border:1px solid var(--line);border-radius:12px}.roomRow strong{display:block}.roomRow small{color:var(--muted)}.roomRow .btn{padding:9px 12px;font-size:12px}.roomEmpty{font-size:12px;color:var(--muted);padding:12px;border:1px dashed var(--line);border-radius:12px;text-align:center}
 .hidden{display:none!important}.roomhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}.roomcode{font-size:clamp(28px,6vw,42px);letter-spacing:.15em;font-weight:900;color:#c7c1ff;margin:8px 0}.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:12px}.players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.player{background:#111725;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:11px}.avatar{width:34px;height:34px;border-radius:11px;background:#35305f;display:grid;place-items:center;font-weight:900;color:#d4ceff}.player small{display:block;color:var(--muted);margin-top:3px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.gameinfo{background:#111725;border:1px solid var(--line);border-radius:16px;padding:18px;line-height:1.65;color:var(--muted)}.gameinfo strong{color:var(--text)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e9eaff;color:#17152b;padding:12px 18px;border-radius:12px;font-weight:700;font-size:13px;box-shadow:0 10px 40px #0007;z-index:10;max-width:calc(100% - 30px)}
 footer{margin-top:28px;text-align:center;color:#65718a;font-size:11px;letter-spacing:.04em}
@@ -26,20 +26,27 @@ footer{margin-top:28px;text-align:center;color:#65718a;font-size:11px;letter-spa
 <body>
 <div class="wrap">
 <header><div class="brand">VARIOUS<span>_</span>GAMES</div><div class="status"><i class="dot"></i><span id="connection">연결 준비 중</span></div></header>
+<section class="panel accountPanel">
+ <div class="accountTop"><div><b>Fusion Chess 계정 연동</b><div class="note" style="margin-top:4px">합체 체스에서 쓰던 아이디와 비밀번호로 로그인할 수 있어요.</div></div><div id="accountLoggedIn" class="hidden"><span id="accountUserLabel"></span> <button class="btn secondary" id="accountLogout" style="padding:8px 12px">로그아웃</button></div></div>
+ <div id="authForms" class="authGrid">
+  <div><b>회원가입</b><label>아이디<input id="signupId" class="field" maxlength="20" autocomplete="username" placeholder="영문·숫자·밑줄, 3~20자"></label><label>닉네임<input id="signupNickname" class="field" maxlength="20" placeholder="게임에 표시될 이름"></label><label>비밀번호<input id="signupPassword" class="field" type="password" minlength="6" autocomplete="new-password" placeholder="6자 이상"></label><button class="btn" id="signupBtn">회원가입</button></div>
+  <div><b>로그인</b><label>아이디<input id="loginId" class="field" maxlength="20" autocomplete="username" placeholder="Fusion Chess 아이디"></label><label>비밀번호<input id="loginPassword" class="field" type="password" autocomplete="current-password" placeholder="비밀번호"></label><button class="btn secondary" id="loginBtn">로그인</button></div>
+ </div><div id="authMessage" class="note"></div>
+</section>
 <main id="home">
 <section class="hero"><div class="eyebrow">PLAY TOGETHER</div><h1>오늘은 뭘<br>하고 놀까?</h1><p>친구들과 방을 만들고 게임을 골라 플레이하세요. 새로운 게임은 이곳에 계속 추가할 수 있어요.</p></section>
 <div class="layout">
 <section class="panel">
 <h2>게임 선택</h2><p class="sub">방을 만들 때 플레이할 게임을 선택하세요.</p>
 <div class="games" id="games"></div>
-<div class="formrow"><input id="nickname" class="field" maxlength="12" placeholder="닉네임 (최대 12자)"><button class="btn" id="createBtn">선택한 게임으로 방 만들기</button></div>
+<div class="formrow"><input id="nickname" class="field" maxlength="20" placeholder="게스트 닉네임"><button class="btn" id="createBtn">선택한 게임으로 방 만들기</button></div>
 <p class="note">방은 최대 4명까지 참여할 수 있어요. 방 코드를 친구에게 공유하세요.</p>
 </section>
 <aside class="panel">
 <h2>방 참가</h2><p class="sub">친구가 만든 방의 코드를 입력하세요.</p>
 <input id="joinCode" class="field codeinput" maxlength="6" placeholder="6자리 방 코드" autocomplete="off">
 <div class="formrow"><button class="btn secondary" id="joinBtn">방 참가하기</button></div>
-<div class="joinbox"><h3>현재 게임 목록</h3><p class="note" style="margin:0">게임이 추가되면 이 목록에서 선택할 수 있어요. 현재는 FAKE OUT을 먼저 준비하고 있어요.</p></div>
+<div class="joinbox"><h3>현재 열린 방 <span id="openRoomCount" style="color:var(--accent2)"></span></h3><div id="openRoomList" class="roomRows"><div class="roomEmpty">방 목록 불러오는 중...</div></div><p class="note" style="margin-bottom:0">현재 대기 중인 방이 여기에 표시됩니다.</p></div>
 </aside>
 </div>
 </main>
@@ -79,12 +86,34 @@ const GAMES = [
 const $ = id => document.getElementById(id);
 let selectedGame = 'fake_out';
 let channel = null, room = null, isHost = false, players = [], roomState = null;
-const player = (()=>{try{const old=JSON.parse(localStorage.getItem('vg_player')||'null');if(old?.id&&old?.name)return old;}catch{}const fresh={id:crypto.randomUUID(),name:'플레이어'};localStorage.setItem('vg_player',JSON.stringify(fresh));return fresh;})();
-$('nickname').value = player.name==='플레이어'?'':player.name;
+let currentUser = null, currentProfile = null, roomListTimer = null;
+const adjectives=['씩씩한','재빠른','느긋한','호기심 많은','반짝이는','용감한','엉뚱한','상냥한','든든한','졸린','신비로운','재치 있는'];
+const nouns=['토끼','여우','고양이','펭귄','수달','판다','부엉이','고래','햄스터','다람쥐','고슴도치','참새'];
+function randomGuestName(){return adjectives[Math.floor(Math.random()*adjectives.length)]+' '+nouns[Math.floor(Math.random()*nouns.length)];}
+const player = (()=>{try{const old=JSON.parse(localStorage.getItem('vg_player')||'null');if(old?.id&&old?.name){if(old.name==='플레이어')old.name=randomGuestName();return old;}}catch{}const fresh={id:crypto.randomUUID(),name:randomGuestName()};localStorage.setItem('vg_player',JSON.stringify(fresh));return fresh;})();
+$('nickname').value = player.name;
+function fusionLoginEmail(loginId){return loginId.trim().toLowerCase()+'@users.fusionchess.invalid';}
+async function syncAccount(user){
+ currentUser=user||null;currentProfile=null;
+ if(currentUser){const {data}=await supabase.from('profiles').select('username').eq('id',currentUser.id).maybeSingle();currentProfile=data||null;player.name=(data?.username||currentUser.user_metadata?.username||'플레이어').slice(0,20);}
+ else if(!player.name||player.name==='플레이어')player.name=randomGuestName();
+ localStorage.setItem('vg_player',JSON.stringify(player));$('nickname').value=player.name;$('nickname').readOnly=!!currentUser;
+ $('authForms').classList.toggle('hidden',!!currentUser);$('accountLoggedIn').classList.toggle('hidden',!currentUser);$('authMessage').textContent='';
+ $('accountUserLabel').textContent=currentUser?'로그인됨 · '+player.name:'';
+}
+async function initAccount(){
+ const {data:{session}}=await supabase.auth.getSession();await syncAccount(session?.user||null);
+ supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{syncAccount(session?.user||null);},0);});
+ $('signupBtn').onclick=async()=>{const id=$('signupId').value.trim(),name=$('signupNickname').value.trim(),password=$('signupPassword').value,msg=$('authMessage');if(!/^[a-zA-Z0-9_]{3,20}$/.test(id)){msg.textContent='아이디는 영문·숫자·밑줄 3~20자여야 해요.';return;}if(name.length<3||name.length>20){msg.textContent='닉네임은 3~20자로 입력해 주세요.';return;}if(password.length<6){msg.textContent='비밀번호는 6자 이상이어야 해요.';return;}msg.textContent='회원가입 중...';const {data,error}=await supabase.auth.signUp({email:fusionLoginEmail(id),password,options:{data:{username:name}}});if(error){msg.textContent=error.message.includes('profiles_username_key')?'이미 사용 중인 닉네임이에요.':error.message;return;}if(data.session){await syncAccount(data.user);toast('회원가입 및 로그인 완료!');}else msg.textContent='가입은 접수됐지만 이메일 확인이 필요해요. Fusion Chess와 같은 계정이므로 확인 설정은 기존 계정 설정을 따릅니다.';};
+ $('loginBtn').onclick=async()=>{const id=$('loginId').value.trim(),password=$('loginPassword').value,msg=$('authMessage');if(!/^[a-zA-Z0-9_]{3,20}$/.test(id)||!password){msg.textContent='아이디와 비밀번호를 확인해 주세요.';return;}msg.textContent='로그인 중...';const {data,error}=await supabase.auth.signInWithPassword({email:fusionLoginEmail(id),password});if(error){msg.textContent='로그인 실패: 아이디 또는 비밀번호를 확인해 주세요.';return;}await syncAccount(data.user);toast('Fusion Chess 계정으로 로그인했어요.');};
+ $('accountLogout').onclick=async()=>{const {error}=await supabase.auth.signOut();if(error)toast(error.message);else toast('로그아웃했어요.');};
+}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.add('hidden'),2600);}
 function show(which){['home','room','game'].forEach(x=>$(x).classList.toggle('hidden',x!==which));}
 function renderGames(){$('games').innerHTML='';GAMES.forEach(g=>{const b=document.createElement('button');b.className='game'+(g.id===selectedGame?' selected':'');b.disabled=!!g.disabled;b.innerHTML='<span class="icon">'+g.icon+'</span><span class="tag">'+(g.status||'COMING SOON')+'</span><strong>'+g.name+'</strong><small>'+g.desc+'<br>'+g.players+'</small>';b.onclick=()=>{selectedGame=g.id;renderGames();};$('games').append(b);});}
-function cleanName(){const n=$('nickname').value.trim().slice(0,12);if(!n){toast('닉네임을 입력해 주세요.');return null;}player.name=n;localStorage.setItem('vg_player',JSON.stringify(player));return n;}
+function cleanName(){const n=currentUser?(currentProfile?.username||player.name):$('nickname').value.trim().slice(0,20);if(!n){toast('닉네임을 입력해 주세요.');return null;}player.name=n;localStorage.setItem('vg_player',JSON.stringify(player));return n;}
+async function refreshRoomList(){const list=$('openRoomList');if(!list)return;const cutoff=new Date(Date.now()-3*60*60*1000).toISOString();const {data,error}=await supabase.from('various_rooms').select('room_code,game_id,host_name,max_players,created_at').gte('created_at',cutoff).order('created_at',{ascending:false}).limit(30);if(error){list.innerHTML='<div class="roomEmpty">방 목록을 불러오지 못했어요.</div>';return;}const rows=data||[];$('openRoomCount').textContent='('+rows.length+')';if(!rows.length){list.innerHTML='<div class="roomEmpty">아직 열린 방이 없어요. 첫 번째 방을 만들어 보세요!</div>';return;}list.innerHTML='';rows.forEach(row=>{const g=gameById(row.game_id),el=document.createElement('div');el.className='roomRow';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=g.name+' · '+row.host_name;const meta=document.createElement('small');meta.textContent='코드 '+row.room_code+' · 최대 '+row.max_players+'명';info.append(title,meta);const btn=document.createElement('button');btn.className='btn secondary';btn.textContent='참가';btn.onclick=()=>connectRoom(row.room_code,row.game_id,false);el.append(info,btn);list.append(el);});}
+async function createRoomRecord(code,gameId,name){const {error}=await supabase.from('various_rooms').insert({room_code:code,game_id:gameId,host_id:currentUser?.id||null,host_name:name,max_players:4});if(error){toast('방 목록 등록 실패: '+error.message);return false;}await refreshRoomList();return true;}
 function code6(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;}
 function gameById(id){return GAMES.find(g=>g.id===id)||GAMES[0];}
 function drawPlayers(){const list=$('playerList');list.innerHTML='';players.forEach((p,i)=>{const el=document.createElement('div');el.className='player';el.innerHTML='<div class="avatar">'+String.fromCharCode(65+i)+'</div><div><strong></strong><small></small></div>';el.querySelector('strong').textContent=p.name+(p.id===room?.hostId?' · 방장':'');el.querySelector('small').textContent=p.id===player.id?'나':'참가자';list.append(el);});$('playerCount').textContent=players.length+'/4';$('startBtn').disabled=!isHost||players.length<2||roomState?.status==='playing';$('startBtn').textContent=roomState?.status==='playing'?'게임 진행 중':(isHost?'게임 시작':'방장이 시작할 때까지 대기');$('roomHint').textContent=players.length<2?'친구가 참가하면 게임을 시작할 수 있어요.':(isHost?'준비가 끝났다면 게임을 시작하세요.':'방장이 게임을 시작할 때까지 기다려 주세요.');}
@@ -110,14 +139,16 @@ async function connectRoom(code,gameId,create=false){
 }
 function showRoom(){show('room');$('roomCodeText').textContent=room.code;$('roomGameLabel').textContent=gameById(room.gameId).name+' · 최대 4명';$('roomGameInfo').innerHTML='<strong>'+gameById(room.gameId).name+'</strong><br>'+gameById(room.gameId).desc;drawPlayers();}
 function showGame(){show('game');$('gameTitle').textContent=gameById(room.gameId).name;drawGamePlayers();}
-$('createBtn').onclick=async()=>{if(selectedGame!=='fake_out'){toast('아직 준비 중인 게임이에요.');return;}await connectRoom(code6(),selectedGame,true);};
+$('createBtn').onclick=async()=>{if(selectedGame!=='fake_out'){toast('아직 준비 중인 게임이에요.');return;}const name=cleanName();if(!name)return;const code=code6();if(!await createRoomRecord(code,selectedGame,name))return;await connectRoom(code,selectedGame,true);};
 $('joinBtn').onclick=async()=>{const code=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){toast('6자리 방 코드를 입력해 주세요.');return;}await connectRoom(code,'fake_out',false);};
 $('joinCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));
 $('copyCodeBtn').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);toast('방 코드를 복사했어요.');}catch{toast('코드: '+room.code);}};
 $('startBtn').onclick=async()=>{if(!isHost||players.length<2)return;roomState={...roomState,status:'playing'};await broadcast('start_game',{by:player.id});showGame();};
-$('leaveBtn').onclick=async()=>{if(channel){await supabase.removeChannel(channel);channel=null;}room=null;roomState=null;players=[];isHost=false;show('home');};
+$('leaveBtn').onclick=async()=>{if(channel){await supabase.removeChannel(channel);channel=null;}if(isHost&&currentUser&&room?.code)await supabase.from('various_rooms').delete().eq('room_code',room.code);room=null;roomState=null;players=[];isHost=false;show('home');refreshRoomList();};
 $('backRoomBtn').onclick=()=>show('room');
 renderGames();
+initAccount();
+refreshRoomList();roomListTimer=setInterval(refreshRoomList,8000);
 $('connection').textContent='온라인 로비 준비됨';
 window.addEventListener('beforeunload',()=>{if(channel)supabase.removeChannel(channel);});
 </script>
