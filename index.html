@@ -46,9 +46,9 @@ footer{margin-top:28px;text-align:center;color:#65718a;font-size:11px;letter-spa
 <div class="formrow"><input id="nickname" class="field" maxlength="20" placeholder="게스트 닉네임"><button class="btn" id="createBtn">선택한 게임으로 방 만들기</button></div>
 <p class="note">방은 최대 4명까지 참여할 수 있어요. 방 코드를 친구에게 공유하세요.</p>
 <div class="localSetup">
-<h3 style="margin:0 0 6px">한 기기에서 2~5인 플레이</h3>
-<p class="note" style="margin:0 0 12px">2~5명이 한 기기를 번갈아 사용합니다. 각자 선택할 때 다른 사람은 화면을 보지 않도록 기기를 넘겨주세요.</p>
-<label style="display:block;font-size:12px;color:var(--muted)">플레이 인원<select id="localPlayerCount" class="field" style="margin-top:6px"><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option></select></label><label style="display:block;font-size:12px;color:var(--muted);margin-top:10px">게임 순환 횟수<select id="localCycleLimit" class="field" style="margin-top:6px"><option value="5">5회 순환</option><option value="10">10회 순환</option><option value="15">15회 순환</option></select></label>
+<h3 style="margin:0 0 6px">한 기기에서 3~5인 플레이</h3>
+<p class="note" style="margin:0 0 12px">3~5명이 한 기기를 번갈아 사용합니다. 각자 선택할 때 다른 사람은 화면을 보지 않도록 기기를 넘겨주세요.</p>
+<label style="display:block;font-size:12px;color:var(--muted)">플레이 인원<select id="localPlayerCount" class="field" style="margin-top:6px"><option value="3" selected>3명</option><option value="4">4명</option><option value="5">5명</option></select></label><label style="display:block;font-size:12px;color:var(--muted);margin-top:10px">게임 순환 횟수<select id="localCycleLimit" class="field" style="margin-top:6px"><option value="5">5회 순환</option><option value="10">10회 순환</option><option value="15">15회 순환</option></select></label>
 <div class="localNames" id="localNameFields"></div>
 <div class="formrow"><button class="btn" id="localStartBtn">같은 기기로 시작</button></div>
 </div>
@@ -76,7 +76,7 @@ footer{margin-top:28px;text-align:center;color:#65718a;font-size:11px;letter-spa
 <section class="panel">
 <div class="eyebrow">GAME SELECTED</div><h1 id="gameTitle" style="font-size:34px;margin:10px 0">FAKE OUT</h1>
 <div id="localPlayPanel" class="hidden">
-<div class="pill">같은 기기 · 2인 플레이</div>
+<div class="pill">같은 기기 · 3~5인 플레이</div>
 <div class="localTurn"><span id="localTurnLabel">플레이어 1 차례</span><strong id="localCurrentName">플레이어 1</strong><span id="localTurnNumber">1번째 차례</span></div>
 <p class="note" style="text-align:center">차례가 끝나면 기기를 상대에게 넘겨주세요.</p>
 
@@ -213,14 +213,14 @@ function renderLocalNameFields(){const count=Number($('localPlayerCount').value)
 $('localPlayerCount').onchange=renderLocalNameFields;renderLocalNameFields();
 function startLocalGame(){
  const names=[...$('localNameFields').querySelectorAll('input')].map((x,i)=>x.value.trim()||'플레이어 '+(i+1));
- if(new Set(names).size!==names.length){toast('플레이어 이름은 서로 다르게 입력해 주세요.');return;}
+ if(names.length<3){toast('같은 기기 플레이는 최소 3명부터 가능합니다.');return;}\n if(new Set(names).size!==names.length){toast('플레이어 이름은 서로 다르게 입력해 주세요.');return;}
  localPlayers=names;localTurn=0;localTurnCount=1;localCycle=1;localCycleLimit=Number($('localCycleLimit').value);foRound=1;foScores={};
  $('gameTitle').textContent='FAKE OUT · 같은 기기 '+names.length+'인';
  $('localPlayPanel').classList.remove('hidden');$('fakeOutPanel').classList.remove('hidden');$('onlineGameInfo').classList.add('hidden');$('gamePlayers').classList.add('hidden');$('backRoomBtn').classList.add('hidden');
  show('game');renderLocalTurn();foStartRound();
 }
 $('localStartBtn').onclick=startLocalGame;
-$('localNextBtn').onclick=()=>{localTurn=1-localTurn;localTurnCount++;renderLocalTurn();foStartRound();};
+$('localNextBtn').onclick=foNextRound;
 $('foConfirm').onclick=foConfirmChoice;$('foContinue').onclick=foNextRound;
 $('localResetBtn').onclick=()=>{localTurn=0;localTurnCount=1;localCycle=1;foRound=1;foScores={};renderLocalTurn();$('foConfirm').classList.remove('hidden');foStartRound();toast('첫 번째 플레이어 차례로 돌아갔어요.');};
 $('localExitBtn').onclick=()=>{localPlayers=[];$('foConfirm').classList.remove('hidden');$('foContinue').classList.add('hidden');$('foOptions').innerHTML='';$('foResults').innerHTML='';$('localPlayPanel').classList.add('hidden');$('onlineGameInfo').classList.remove('hidden');$('gamePlayers').classList.remove('hidden');$('backRoomBtn').classList.remove('hidden');show('home');};
